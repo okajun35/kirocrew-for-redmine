@@ -4,6 +4,7 @@
 import { ChatEmbed, useAppApi } from '@kirocrew/app-sdk'
 import { Btn, ErrorNotice } from '@kirocrew/app-sdk/ui'
 import { useEffect, useRef, useState } from 'react'
+import { useStrings } from './strings'
 import { API } from './util'
 
 const AGENT = 'redmine-board-assistant'
@@ -49,6 +50,7 @@ export function useShowRequests(onShow: (r: ShowRequest) => void) {
 
 export default function BoardChat({ onClose }: { onClose: () => void }) {
   const api = useAppApi()
+  const S = useStrings()
   const [slot, setSlot] = useState<string | null>(() => localStorage.getItem(SLOT_KEY))
   const [err, setErr] = useState<string | null>(null)
 
@@ -73,7 +75,7 @@ export default function BoardChat({ onClose }: { onClose: () => void }) {
       }}
     >
       <div className="flex items-center gap-2" style={{ padding: '6px 8px', borderBottom: '1px solid var(--border)' }}>
-        <strong style={{ fontSize: 13, flex: 1 }}>Kiro に頼む（試作）</strong>
+        <strong style={{ fontSize: 13, flex: 1 }}>{S.chatTitle}</strong>
         <Btn
           type="button"
           onClick={() => {
@@ -81,7 +83,7 @@ export default function BoardChat({ onClose }: { onClose: () => void }) {
             setSlot(null)
           }}
         >
-          新しい会話
+          {S.chatNewConversation}
         </Btn>
         <Btn type="button" onClick={onClose}>✕</Btn>
       </div>
@@ -93,7 +95,7 @@ export default function BoardChat({ onClose }: { onClose: () => void }) {
             agent={AGENT}
             frameless
             startAtBottom
-            placeholder="例: 66 で今月期日の自分の担当を出して"
+            placeholder={S.chatPlaceholder}
           />
         ) : null}
       </div>

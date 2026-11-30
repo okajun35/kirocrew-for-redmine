@@ -223,7 +223,7 @@ function Page() {
         subtitle={meta ? `${S.appSubtitle} · ${meta.user.name} @ ${meta.baseUrl}` : S.appSubtitle}
         actions={
           <div className="flex items-center gap-2">
-          <Btn type="button" primary={chatOpen} onClick={() => setChatOpen((o) => !o)}>💬 Kiro に頼む</Btn>
+          <Btn type="button" primary={chatOpen} onClick={() => setChatOpen((o) => !o)}>{S.chatToggle}</Btn>
           <Btn type="button" primary={tab === 'settings'} aria-pressed={tab === 'settings'} onClick={() => setTab(tab === 'settings' ? (view.tab || 'board') : 'settings')}>
             {S.settingsBtn}
           </Btn>

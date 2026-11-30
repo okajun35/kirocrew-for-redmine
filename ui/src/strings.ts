@@ -230,6 +230,10 @@ const ja = {
   askPlan: '実装方針を考えて',
   askFix: '修正して',
   askHint: '下書きのチャットが開きます。内容を確かめてから送信してください。',
+  chatToggle: '💬 Kiro に頼む',
+  chatTitle: 'Kiro に頼む（試作）',
+  chatNewConversation: '新しい会話',
+  chatPlaceholder: '例: 66 で今月期日の自分の担当を出して',
   promptIntro: {
     investigate: '次の Redmine チケットを調査して、原因の候補と確かめ方をまとめてください。',
     plan: '次の Redmine チケットについて、実装方針（変更点・手順・リスク）を考えてください。',
@@ -542,6 +546,10 @@ const en: Strings = {
   askPlan: 'Plan the fix',
   askFix: 'Fix it',
   askHint: 'Opens a draft chat. Check it, then press Send.',
+  chatToggle: '💬 Ask Kiro',
+  chatTitle: 'Ask Kiro (prototype)',
+  chatNewConversation: 'New conversation',
+  chatPlaceholder: 'e.g. show my issues due this month in project 66',
   promptIntro: {
     investigate: 'Investigate this Redmine issue and summarize likely causes and how to confirm them.',
     plan: 'Propose an implementation plan for this Redmine issue (changes, steps, risks).',
