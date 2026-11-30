@@ -1,0 +1,198 @@
+"""WBS 画面: 手元のコピーから親子のツリーを組み、期間と進み具合を親へ積み上げる。
+
+検索式で選んだチケット（``matched``）に、その祖先と子孫（``matched=False``、文脈として薄く出す）
+を足して木にする。最上位の木は、プロジェクト・カテゴリ・対象バージョン・担当者のどれかで束ねる。
+
+積み上げ（子を持つ行とグループの行）:
+
+* 期間: 子孫の開始日の最小〜期日の最大（自分の日付も含む）
+* 進み具合: 葉（子の無い行）の進捗率の平均。完了の葉は 100%。
+  葉のすべてに予定工数があれば工数の加重平均にする
+* 件数: 葉の数と、そのうち完了の数。予定工数の合計
+"""
+
+import datetime as dt
+import json
+
+from . import index, local, query as qmod, settings
+
+GROUPS = ("none", "project", "category", "version", "assignee")
+MAX_NODES = 1500
+_GROUP_REF = {"project": "project", "category": "category", "version": "fixed_version", "assignee": "assigned_to"}
+
+
+def _node(summary, raw, matched):
+    n = dict(summary)
+    n["estimatedHours"] = raw.get("estimated_hours")
+    n["matched"] = matched
+    n["children"] = []
+    return n
+
+
+def _fetch(conn, ids):
+    out = []
+    ids = list(ids)
+    for i in range(0, len(ids), 500):
+        chunk = ids[i:i + 500]
+        marks = ",".join("?" * len(chunk))
+        out += conn.execute(f"SELECT id, parent_id, raw FROM issues WHERE id IN ({marks})", chunk).fetchall()
+    return out
+
+
+def _children_of(conn, ids):
+    out = []
+    ids = list(ids)
+    for i in range(0, len(ids), 500):
+        chunk = ids[i:i + 500]
+        marks = ",".join("?" * len(chunk))
+        out += conn.execute(f"SELECT id, parent_id, raw FROM issues WHERE parent_id IN ({marks})", chunk).fetchall()
+    return out
+
+
+def _rollup(n, today):
+    """``n`` の子から ``rollup`` を作る（子を持たない行は自分の値）。戻り値は葉の (進捗, 工数) の一覧。"""
+    if not n["children"]:
+        closed = n["status"]["isClosed"]
+        pct = 100 if closed else int(n.get("doneRatio") or 0)
+        est = n.get("estimatedHours")
+        n["rollup"] = None
+        return [(pct, est, closed)], n.get("startDate"), n.get("dueDate")
+    leaves, starts, dues = [], [n.get("startDate")], [n.get("dueDate")]
+    for c in n["children"]:
+        lv, s, d = _rollup(c, today)
+        leaves += lv
+        starts.append(s)
+        dues.append(d)
+    n["rollup"] = _summary(leaves, starts, dues, today)
+    return leaves, n["rollup"]["start"], n["rollup"]["due"]
+
+
+def _summary(leaves, starts, dues, today):
+    starts = [s for s in starts if s]
+    dues = [d for d in dues if d]
+    ests = [e for _, e, _ in leaves]
+    if leaves and all(isinstance(e, (int, float)) and e > 0 for e in ests):
+        total = sum(ests)
+        pct = sum(p * e for (p, e, _) in leaves) / total
+    else:
+        pct = sum(p for p, _, _ in leaves) / len(leaves) if leaves else 0
+    closed = sum(1 for _, _, c in leaves if c)
+    due = max(dues) if dues else None
+    return {
+        "start": min(starts) if starts else None,
+        "due": due,
+        "doneRatio": round(pct),
+        "leaves": len(leaves),
+        "closed": closed,
+        "estimatedHours": round(sum(e for e in ests if isinstance(e, (int, float))), 1) or None,
+        "overdue": bool(due and due < today and closed < len(leaves)),
+    }
+
+
+def _sort(nodes):
+    nodes.sort(key=lambda n: (n.get("startDate") or "9999", n["id"]))
+    for n in nodes:
+        _sort(n["children"])
+
+
+def _group_key(n, group):
+    if group == "none":
+        return ("", None, None)
+    if group == "project":
+        ref = n.get("project")
+    elif group == "category":
+        ref = n.get("category")
+    elif group == "version":
+        ref = n.get("fixedVersion")
+    else:
+        ref = n.get("assignedTo")
+    if not ref:
+        return ("~", None, None)  # 未設定は最後
+    # カテゴリとバージョンはプロジェクトごとにあり、同じ名前が別のものを指すことがある
+    return (ref.get("name") or "", ref.get("id"), ref.get("name"))
+
+
+def _group_project(members, group):
+    if group not in ("category", "version"):
+        return None
+    names = {(n.get("project") or {}).get("name") for n in members}
+    return names.pop() if len(names) == 1 else None
+
+
+def build(client, expr, group="project"):
+    if group not in GROUPS:
+        group = "project"
+    conn = local._open(settings.view()["syncRoots"])
+    try:
+        parsed = qmod.parse(expr or "")
+        where, args, errors, _ = local._compile(client, parsed, default_open=False)
+        rows = conn.execute(f"SELECT id, parent_id, raw FROM issues WHERE {where} ORDER BY id LIMIT ?",
+                            args + [MAX_NODES + 1]).fetchall()
+        truncated = len(rows) > MAX_NODES
+        rows = rows[:MAX_NODES]
+        matched_ids = {r["id"] for r in rows}
+        found = {r["id"]: (r, True) for r in rows}
+
+        # 祖先（木の上側）
+        want = {r["parent_id"] for r in rows if r["parent_id"] and r["parent_id"] not in found}
+        for _ in range(20):
+            if not want or len(found) >= MAX_NODES:
+                break
+            got = _fetch(conn, want)
+            for r in got:
+                found.setdefault(r["id"], (r, False))
+            want = {r["parent_id"] for r in got if r["parent_id"] and r["parent_id"] not in found}
+        # 子孫（選んだ親の中身）
+        frontier = set(matched_ids)
+        for _ in range(20):
+            if not frontier or len(found) >= MAX_NODES:
+                break
+            got = [r for r in _children_of(conn, frontier) if r["id"] not in found]
+            for r in got[:max(0, MAX_NODES - len(found))]:
+                found[r["id"]] = (r, False)
+            frontier = {r["id"] for r in got}
+
+        from .issues import summary
+
+        web = index._Web(index.get_info(conn, "baseUrl"))
+        nodes = {}
+        for i, (r, m) in found.items():
+            raw = json.loads(r["raw"])
+            nodes[i] = _node(summary(web, raw), raw, m)
+        tops = []
+        for i, n in nodes.items():
+            pid = n.get("parentId")
+            (nodes[pid]["children"] if pid in nodes else tops).append(n)
+        _sort(tops)
+
+        today = dt.date.today().isoformat()
+        buckets = {}
+        for n in tops:
+            buckets.setdefault(_group_key(n, group), []).append(n)
+        groups = []
+        for (sort_name, gid, gname), members in sorted(buckets.items(), key=lambda kv: kv[0][0]):
+            leaves, starts, dues = [], [], []
+            for n in members:
+                lv, s, d = _rollup(n, today)
+                leaves += lv
+                starts.append(s)
+                dues.append(d)
+            groups.append({
+                "key": f"{group}:{gid if gid is not None else 'none'}",
+                "id": gid, "name": gname, "projectName": _group_project(members, group),
+                "rollup": _summary(leaves, starts, dues, today),
+                "children": members,
+            })
+        all_starts = [g["rollup"]["start"] for g in groups if g["rollup"]["start"]]
+        all_dues = [g["rollup"]["due"] for g in groups if g["rollup"]["due"]]
+        return {
+            "group": group, "groups": groups,
+            "total": len(matched_ids), "nodes": len(nodes), "truncated": truncated,
+            "range": {"start": min(all_starts + all_dues) if all_starts or all_dues else None,
+                      "end": max(all_starts + all_dues) if all_starts or all_dues else None},
+            "today": today,
+            "chips": parsed.chips(), "errors": errors, "source": "local",
+            "sync": local._sync_info(conn),
+        }
+    finally:
+        conn.close()

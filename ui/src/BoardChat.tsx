@@ -1,0 +1,102 @@
+// Prototype: talk to Kiro in plain language; Kiro calls redmine_board_show and
+// the page switches to that query. The chat runs in a slot this app owns, with
+// the redmine-board-assistant agent (which has the app's MCP tools).
+import { ChatEmbed, useAppApi } from '@kirocrew/app-sdk'
+import { Btn, ErrorNotice } from '@kirocrew/app-sdk/ui'
+import { useEffect, useRef, useState } from 'react'
+import { API } from './util'
+
+const AGENT = 'redmine-board-assistant'
+const SLOT_KEY = 'redmine-board:chat-slot'
+
+interface ShowRequest {
+  seq?: number
+  expr?: string
+  tab?: 'list' | 'board' | 'wbs' | null
+  summary?: string
+  columns?: string[]
+}
+
+/** Poll the agent's latest "show this" request and hand newer ones to onShow. */
+export function useShowRequests(onShow: (r: ShowRequest) => void) {
+  const api = useAppApi()
+  const last = useRef<number | null>(null)
+  const cb = useRef(onShow)
+  cb.current = onShow
+  useEffect(() => {
+    let alive = true
+    const tick = async () => {
+      try {
+        const r = await api.get<ShowRequest>(`${API}/show`)
+        if (!alive || !r?.seq) return
+        if (last.current === null) last.current = r.seq // ignore a stale request on page load
+        else if (r.seq > last.current) {
+          last.current = r.seq
+          cb.current(r)
+        }
+      } catch {
+        /* the next tick retries */
+      }
+    }
+    tick()
+    const t = setInterval(tick, 2000)
+    return () => {
+      alive = false
+      clearInterval(t)
+    }
+  }, [api])
+}
+
+export default function BoardChat({ onClose }: { onClose: () => void }) {
+  const api = useAppApi()
+  const [slot, setSlot] = useState<string | null>(() => localStorage.getItem(SLOT_KEY))
+  const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (slot) return
+    api
+      .post<Record<string, unknown>>('/api/chat/slots', { agent: AGENT })
+      .then((row) => {
+        const key = String(row.key ?? row.slot ?? row.name ?? '')
+        if (!key) throw new Error('no slot key in response')
+        localStorage.setItem(SLOT_KEY, key)
+        setSlot(key)
+      })
+      .catch((e) => setErr(String(e?.message ?? e)))
+  }, [api, slot])
+
+  return (
+    <div
+      style={{
+        width: 380, flex: '0 0 380px', height: '70vh', display: 'flex', flexDirection: 'column',
+        border: '1px solid var(--border)', borderRadius: 8, background: 'var(--card)', color: 'var(--fg, inherit)',
+      }}
+    >
+      <div className="flex items-center gap-2" style={{ padding: '6px 8px', borderBottom: '1px solid var(--border)' }}>
+        <strong style={{ fontSize: 13, flex: 1 }}>Kiro に頼む（試作）</strong>
+        <Btn
+          type="button"
+          onClick={() => {
+            localStorage.removeItem(SLOT_KEY)
+            setSlot(null)
+          }}
+        >
+          新しい会話
+        </Btn>
+        <Btn type="button" onClick={onClose}>✕</Btn>
+      </div>
+      {err ? <ErrorNotice message={err} /> : null}
+      <div style={{ flex: 1, minHeight: 0 }}>
+        {slot ? (
+          <ChatEmbed
+            slotKey={slot}
+            agent={AGENT}
+            frameless
+            startAtBottom
+            placeholder="例: 66 で今月期日の自分の担当を出して"
+          />
+        ) : null}
+      </div>
+    </div>
+  )
+}
