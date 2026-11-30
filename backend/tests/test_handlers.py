@@ -195,6 +195,20 @@ class SyncHandlerTests(Base):
         self.assertEqual((body["syncRoots"], body["issues"]), ([1], 15))
         self.assertFalse(body["progress"]["running"])
 
+    async def test_sync_status_and_run_during_schema_creation_are_not_500(self):
+        settings.save(base_url=self.fake.base, api_key=API_KEY)
+        settings.save(sync_roots=[1])
+        with open(os.path.join(self.tmp.name, "index.sqlite3"), "wb"):
+            pass
+        resp, body = await call(handlers.sync_status, get_req("/sync/status"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        self.assertEqual((body["issues"], body["roots"]), (0, []))
+        with mock.patch.object(sync, "start_background", return_value=True):
+            resp, body = await call(handlers.sync_now, post_req("/sync/run", {}), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        self.assertTrue(body["started"])
+        self.assertEqual((body["issues"], body["roots"]), (0, []))
+
     async def test_counts(self):
         self.configure()
         resp, body = await call(handlers.sync_counts, get_req("/sync/counts?ids=1,2"), self.ctx)

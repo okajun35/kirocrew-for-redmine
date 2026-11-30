@@ -313,13 +313,24 @@ export type { SavedView }
 export const STAGE_KEYS = ['todo', 'doing', 'review', 'done'] as const
 type Stage = (typeof STAGE_KEYS)[number]
 
+const REVIEW_NAME_PARTS = [
+  'resolved', 'feedback', 'review', 'verify', 'testing', 'qa',
+  '解決', 'フィードバック', 'レビュー', '確認', '検証',
+]
+
+function reviewNamed(name: string | undefined): boolean {
+  const n = (name ?? '').toLowerCase()
+  return REVIEW_NAME_PARTS.some((part) => n.includes(part))
+}
+
 /**
  * Stage of each status, same rules as rb_core.issues.stage_columns:
  * mapped -> that stage; unmapped closed -> done; the first open status ->
- * todo unless something is mapped to todo; other open -> doing.
+ * todo unless something is mapped to todo; open statuses named like a
+ * review step -> review; other open -> doing.
  */
 export function stageOfStatuses(
-  statuses: { id: number; isClosed: boolean }[],
+  statuses: { id: number; isClosed: boolean; name?: string }[],
   mapping: Record<string, string>,
 ): Map<number, Stage> {
   const known = new Set(statuses.map((s) => s.id))
@@ -331,7 +342,11 @@ export function stageOfStatuses(
   const firstOpen = statuses.find((s) => !s.isClosed)?.id
   const out = new Map<number, Stage>()
   for (const s of statuses) {
-    out.set(s.id, m.get(s.id) ?? (s.isClosed ? 'done' : s.id === firstOpen && !explicitTodo ? 'todo' : 'doing'))
+    out.set(
+      s.id,
+      m.get(s.id) ??
+        (s.isClosed ? 'done' : s.id === firstOpen && !explicitTodo ? 'todo' : reviewNamed(s.name) ? 'review' : 'doing'),
+    )
   }
   return out
 }

@@ -547,12 +547,24 @@ BOARD_AXES = ("status", "stage", "assignee")
 MAX_ASSIGNEE_ISSUES = 500
 
 
+REVIEW_NAME_PARTS = (
+    "resolved", "feedback", "review", "verify", "testing", "qa",
+    "解決", "フィードバック", "レビュー", "確認", "検証",
+)
+
+
+def _review_named(name):
+    n = (name or "").lower()
+    return any(part in n for part in REVIEW_NAME_PARTS)
+
+
 def stage_columns(statuses, mapping):
     """Group statuses into the fixed stages (settings.STAGE_KEYS).
 
-    ``mapping`` is {status id (str): stage key}. Unmapped statuses: closed ->
-    done; the first open status -> todo (unless some status is mapped to todo
-    explicitly); every other open status -> doing.
+    ``mapping`` is {status id (str): stage key} and always wins. Unmapped
+    statuses: closed -> done; the first open status -> todo (unless some
+    status is mapped to todo explicitly); open statuses named like a review
+    step -> review; every other open status -> doing.
     """
     known = {s["id"] for s in statuses}
     mapping = {
@@ -569,6 +581,8 @@ def stage_columns(statuses, mapping):
                 key = "done"
             elif s["id"] == first_open and not explicit_todo:
                 key = "todo"
+            elif _review_named(s.get("name")):
+                key = "review"
             else:
                 key = "doing"
         out[key].append(s["id"])

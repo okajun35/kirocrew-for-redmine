@@ -148,16 +148,54 @@ class StageMappingTests(unittest.TestCase):
     def test_default_stages(self):
         st = issues.stage_columns(STAGE_STATUSES, {})
         self.assertEqual([s["key"] for s in st], ["todo", "doing", "review", "done"])
-        self.assertEqual(self.ids(st), [[1], [2, 3], [], [5]])
+        self.assertEqual(self.ids(st), [[1], [2], [3], [5]])
+
+    def test_redmine_default_statuses_put_resolved_and_feedback_in_review(self):
+        statuses = [
+            {"id": 1, "name": "New", "isClosed": False},
+            {"id": 2, "name": "In Progress", "isClosed": False},
+            {"id": 3, "name": "Resolved", "isClosed": False},
+            {"id": 4, "name": "Feedback", "isClosed": False},
+            {"id": 5, "name": "Closed", "isClosed": True},
+            {"id": 6, "name": "Rejected", "isClosed": True},
+        ]
+        self.assertEqual(self.ids(issues.stage_columns(statuses, {})), [[1], [2], [3, 4], [5, 6]])
+
+    def test_review_name_matching_is_case_insensitive_partial_and_japanese(self):
+        statuses = [
+            {"id": 1, "name": "New", "isClosed": False},
+            {"id": 2, "name": "Verify", "isClosed": False},
+            {"id": 3, "name": "QA testing", "isClosed": False},
+            {"id": 4, "name": "確認中", "isClosed": False},
+            {"id": 5, "name": "レビュー待ち", "isClosed": False},
+        ]
+        self.assertEqual(self.ids(issues.stage_columns(statuses, {})), [[1], [], [2, 3, 4, 5], []])
+
+    def test_first_open_wins_over_review_like_name(self):
+        statuses = [
+            {"id": 1, "name": "Resolved", "isClosed": False},
+            {"id": 2, "name": "In Progress", "isClosed": False},
+        ]
+        self.assertEqual(self.ids(issues.stage_columns(statuses, {})), [[1], [2], [], []])
+
+    def test_explicit_mapping_wins_over_review_like_name(self):
+        self.assertEqual(self.ids(issues.stage_columns(STAGE_STATUSES, {"3": "doing"})), [[1], [2, 3], [], [5]])
+
+    def test_open_status_without_name_defaults_to_doing(self):
+        statuses = [
+            {"id": 1, "name": "New", "isClosed": False},
+            {"id": 2, "isClosed": False},
+        ]
+        self.assertEqual(self.ids(issues.stage_columns(statuses, {})), [[1], [2], [], []])
 
     def test_mapping_moves_a_status(self):
         self.assertEqual(self.ids(issues.stage_columns(STAGE_STATUSES, {"3": "review"})), [[1], [2], [3], [5]])
 
     def test_explicit_todo_turns_first_open_into_doing(self):
-        self.assertEqual(self.ids(issues.stage_columns(STAGE_STATUSES, {"2": "todo"})), [[2], [1, 3], [], [5]])
+        self.assertEqual(self.ids(issues.stage_columns(STAGE_STATUSES, {"2": "todo"})), [[2], [1], [3], [5]])
 
     def test_unknown_status_ids_in_mapping_are_ignored(self):
-        self.assertEqual(self.ids(issues.stage_columns(STAGE_STATUSES, {"99": "review"})), [[1], [2, 3], [], [5]])
+        self.assertEqual(self.ids(issues.stage_columns(STAGE_STATUSES, {"99": "review"})), [[1], [2], [3], [5]])
 
 
 class StageSettingsTests(CoreCase):

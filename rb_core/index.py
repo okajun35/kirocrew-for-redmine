@@ -77,12 +77,28 @@ def lock_path():
 
 
 def connect(readonly=False):
-    """A connection to the index, or None when read-only and it does not exist yet."""
+    """A connection to the index, or None when read-only and it is not usable yet."""
     path = db_path()
     if readonly:
         if not path.exists():
             return None
-        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+        conn = None
+        try:
+            conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+            names = {
+                r[0]
+                for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE name IN"
+                    " ('info', 'issues', 'journals', 'issues_fts', 'sync_state')"
+                ).fetchall()
+            }
+            if len(names) < 5:
+                conn.close()
+                return None
+        except sqlite3.OperationalError:
+            if conn is not None:
+                conn.close()
+            return None
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         fresh = not path.exists()
@@ -750,24 +766,28 @@ def history(conn, issue_ids, completed_status_ids):
 
 def status_summary(conn):
     """Per-root sync state and the copy's size, for the UI and the MCP result."""
+    empty = {"issues": 0, "roots": [], "syncedAt": None}
     if conn is None:
-        return {"issues": 0, "roots": [], "syncedAt": None}
-    roots = []
-    for r in conn.execute("SELECT * FROM sync_state ORDER BY root_id").fetchall():
-        n = conn.execute("SELECT COUNT(*) FROM issues WHERE root_id=?", (r["root_id"],)).fetchone()[0]
-        roots.append({
-            "rootId": r["root_id"], "issues": n, "lastSyncedAt": r["last_synced_at"],
-            "lastUpdatedOn": r["last_updated_on"], "lastFullCheck": r["last_full_check"],
-            "lastError": r["last_error"], "consecutiveFailures": r["consecutive_failures"],
-        })
-    synced = [r["lastSyncedAt"] for r in roots if r["lastSyncedAt"]]
-    pending = conn.execute("SELECT COUNT(*) FROM issues WHERE journals_synced_at IS NULL").fetchone()[0]
-    return {
-        "issues": conn.execute("SELECT COUNT(*) FROM issues").fetchone()[0],
-        "journalsPending": pending,
-        "roots": roots,
-        "syncedAt": min(synced) if synced and len(synced) == len(roots) else None,
-    }
+        return empty
+    try:
+        roots = []
+        for r in conn.execute("SELECT * FROM sync_state ORDER BY root_id").fetchall():
+            n = conn.execute("SELECT COUNT(*) FROM issues WHERE root_id=?", (r["root_id"],)).fetchone()[0]
+            roots.append({
+                "rootId": r["root_id"], "issues": n, "lastSyncedAt": r["last_synced_at"],
+                "lastUpdatedOn": r["last_updated_on"], "lastFullCheck": r["last_full_check"],
+                "lastError": r["last_error"], "consecutiveFailures": r["consecutive_failures"],
+            })
+        synced = [r["lastSyncedAt"] for r in roots if r["lastSyncedAt"]]
+        pending = conn.execute("SELECT COUNT(*) FROM issues WHERE journals_synced_at IS NULL").fetchone()[0]
+        return {
+            "issues": conn.execute("SELECT COUNT(*) FROM issues").fetchone()[0],
+            "journalsPending": pending,
+            "roots": roots,
+            "syncedAt": min(synced) if synced and len(synced) == len(roots) else None,
+        }
+    except sqlite3.OperationalError:
+        return empty
 
 
 def require_ready(sync_roots):

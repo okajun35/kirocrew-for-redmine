@@ -11,7 +11,7 @@ type Scale = 'fit' | 'month' | 'week'
 const STORE = 'redmine-board:wbs'
 const ROW = 28
 // 左の固定列の幅（件名・担当・開始・期日・進捗）
-const COLS = { subject: 340, assignee: 110, start: 64, due: 64, done: 48 }
+const COLS = { subject: 340, assignee: 110, start: 64, due: 64, done: 64 }
 const LEFT = COLS.subject + COLS.assignee + COLS.start + COLS.due + COLS.done
 const DAY = 86_400_000
 
