@@ -177,3 +177,8 @@ ui/node_modules/
 
 # test credentials / seed output (contain API keys)
 testenv/env-*.json
+
+# Preview harness outputs
+preview/dist/
+preview/.data/
+tmp/
