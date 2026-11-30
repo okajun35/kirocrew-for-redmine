@@ -10,6 +10,12 @@ Redmine のチケット検索・一覧・カンバンを [Kiro Crew](https://git
 - あなた本人の Redmine API キーを使うため、Redmine の権限とワークフローがそのまま適用されます。
 - Redmine **5.1.12** と **6.1.6** で動作確認済み。5.1 以降を推奨します。
 
+![カンバン](docs/screenshots/kanban-ja.png)
+
+| 一覧 | WBS | 詳細 |
+|---|---|---|
+| ![一覧](docs/screenshots/list-ja.png) | ![WBS](docs/screenshots/wbs-ja.png) | ![詳細](docs/screenshots/issue-detail-ja.png) |
+
 ## 機能
 
 | | |
@@ -17,6 +23,7 @@ Redmine のチケット検索・一覧・カンバンを [Kiro Crew](https://git
 | 検索 | キーワード（件名・説明・コメントを対象）、`#123` でチケットを直接開く、プロジェクト / ステータス / 担当者での絞り込み。条件は保存されて次回も残ります。 |
 | 一覧 | ソートとページネーションのあるテーブル。 |
 | カンバン | ステータスごとの列と件数表示。ドラッグ＆ドロップは、Redmine であなたに許可されている遷移先だけに絞ります。 |
+| WBS | 親子のツリーと期間の棒（ガント）。進み具合は子から積み上げます。 |
 | 詳細 | サイドパネルに説明・コメント・履歴、添付ファイル、子チケット・関連チケット、元の Redmine へのリンク。 |
 | Kiro に依頼 | 「調査して」「実装方針を考えて」「修正して」が、同梱エージェント `redmine-board-assistant` で**下書き**チャットを開きます。送信はあなたが押します。 |
 | MCP ツール | `redmine_search`、`redmine_get_issue`、`redmine_list_statuses`、`redmine_list_projects`（読み取り専用・自動承認）。`redmine_add_comment`、`redmine_update_status`（毎回あなたの承認が必要）。 |
@@ -58,6 +65,10 @@ python3 testenv/seed.py http://localhost:18082 <admin-api-key> /tmp/redmine-env.
 ```
 
 投入結果の出力は**アプリのディレクトリの外**に置いてください。`kirocrew app install` は作業ツリー全体をコピーするためです。
+
+## Kiro Crew なしで画面を見る
+
+`preview/` は、本物の UI と backend を Kiro Crew の外で動かします。画面の確認とスクリーンショット用です。使い方は [preview/README.md](preview/README.md)。`docs/demo/` は検証用 Redmine の応答を記録した静的版で、Redmine もサーバーも無しで開けます。
 
 ## 開発
 

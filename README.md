@@ -12,6 +12,12 @@ Search, list and kanban your Redmine issues inside [Kiro Crew](https://github.co
 - Your own Redmine API key, so Redmine's permissions and workflow apply as-is.
 - Tested against Redmine **5.1.12** and **6.1.6**. 5.1 or later is recommended.
 
+![Kanban](docs/screenshots/kanban-en.png)
+
+| List | WBS | Detail |
+|---|---|---|
+| ![List](docs/screenshots/list-en.png) | ![WBS](docs/screenshots/wbs-en.png) | ![Detail](docs/screenshots/issue-detail-en.png) |
+
 ## Features
 
 | | |
@@ -19,6 +25,7 @@ Search, list and kanban your Redmine issues inside [Kiro Crew](https://github.co
 | Search | Keyword (subject, description and comments), `#123` jumps to an issue, project / status / assignee filters. Filters persist across visits. |
 | List | Sortable table with paging. |
 | Kanban | One column per status, counts per column, drag & drop limited to the transitions Redmine allows you. |
+| WBS | Parent/child tree with date bars (Gantt) and progress rolled up from subtasks. |
 | Detail | Side panel with description, comments and history, attachments, subtasks, relations, link to Redmine. |
 | Ask Kiro | "Investigate" / "Plan the fix" / "Fix it" opens a **draft** chat with the bundled `redmine-board-assistant` agent. You press Send. |
 | MCP tools | `redmine_search`, `redmine_get_issue`, `redmine_list_statuses`, `redmine_list_projects` (auto-approved, read-only); `redmine_add_comment`, `redmine_update_status` (need your approval every time). |
@@ -60,6 +67,10 @@ python3 testenv/seed.py http://localhost:18082 <admin-api-key> /tmp/redmine-env.
 ```
 
 Keep seed output **outside** the app directory: a local `kirocrew app install` copies the whole working tree.
+
+## Preview without Kiro Crew
+
+`preview/` runs the real UI and backend outside Kiro Crew, for checking screens and taking screenshots. See [preview/README.md](preview/README.md). `docs/demo/` is a static build with recorded data from the test Redmine; it opens without Redmine or a server.
 
 ## Development
 
