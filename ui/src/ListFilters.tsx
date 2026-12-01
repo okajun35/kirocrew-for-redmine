@@ -5,6 +5,7 @@ import { useAppApi } from '@kirocrew/app-sdk'
 import { Btn, Input } from '@kirocrew/app-sdk/ui'
 import { useQueries } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
+import DateFilter, { dateToken } from './DateFilter'
 import ProjectPicker from './ProjectPicker'
 import { useStrings } from './strings'
 import type { Meta, ProjectOptions, SavedView, SearchResult } from './types'
@@ -72,7 +73,9 @@ export default function ListFilters({
   const assignee = fieldValue(expr, 'assignee') ?? ''
   const tracker = fieldValue(expr, 'tracker') ?? ''
   const noSubprojects = fieldValue(expr, 'subproject') === 'none'
-  const hidden = hiddenTokens(expr)
+  // 期間の絞り込みが表しているトークンは、隠れた条件の欄に重ねて出さない
+  const shownDate = dateToken(expr)?.token
+  const hidden = hiddenTokens(expr).filter((t) => t !== shownDate)
 
   // keep a value typed in the advanced box selectable instead of blanking it
   const known = (v: string, ids: string[]) => !v || ids.includes(v)
@@ -149,6 +152,8 @@ export default function ListFilters({
           ) : null}
           {(meta?.trackers ?? []).map((t) => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
         </select>
+
+        <DateFilter expr={expr} setExpr={setExpr} />
       </div>
 
       <form

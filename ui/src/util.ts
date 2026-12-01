@@ -100,7 +100,7 @@ const TAB_TOKENS: Record<ListTab, string[]> = {
 
 /** Fields the list view shows as its own dropdowns or picker. */
 const SHOWN_FIELDS = new Set(['project', 'subproject', 'status', 'assignee', 'tracker'])
-const TAB_TOKEN_SET = new Set(Object.values(TAB_TOKENS).flat())
+export const TAB_TOKEN_SET = new Set(Object.values(TAB_TOKENS).flat())
 
 /** Field tokens no list control shows (version, id, dates, custom fields,
  *  negations, aliases...). They still filter, so the list must show them. */
