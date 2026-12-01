@@ -3,7 +3,7 @@
 ```text
 .
 ├── .kiro/                  Kiro steering and spec summaries for reviewers
-├── .devin/skills/          Repository-local agent development notes
+├── .kiro/skills/           Repository-local app development notes
 ├── agents/                 Bundled Kiro agent definition
 ├── assets/                 App icon
 ├── backend/                Kiro Crew backend routes and tests
