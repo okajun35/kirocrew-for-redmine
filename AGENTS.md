@@ -6,7 +6,7 @@ Kiro Crew の外部アプリ「Redmine Board」。**検証済み・未実装**�
 
 1. `docs/SPEC.md` — 機能仕様 v0.3。検証結果で確定済み
 2. `docs/VERIFICATION.md` — 検証結果の記録（全14項目記入済み）
-3. `kirocrew-app-dev` スキル（`.devin/skills/kirocrew-app-dev/SKILL.md`）— 先行して作った for-takt アプリで得た、Kiro Crew アプリ開発の知見とハマりどころ。同じ内容がグローバル（`~/.config/devin/skills/kirocrew-app-dev/`）にもある。知見を足すときは、このリポジトリ側を正本として更新する
+3. `kirocrew-app-dev` スキル（`.kiro/skills/kirocrew-app-dev/SKILL.md`）— 先行して作った for-takt アプリで得た、Kiro Crew アプリ開発の知見とハマりどころ。知見を足すときは、このリポジトリ側を正本として更新する
 
 ## 検証用 Redmine（Docker）
 

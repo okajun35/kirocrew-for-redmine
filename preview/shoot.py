@@ -91,10 +91,19 @@ def shoot_language(browser, base, lang, outdir):
     page.wait_for_timeout(500)
     page.screenshot(path=str(outdir / f"list-{lang}.png"))
 
+    page.locator('span[role="group"] select').nth(1).click()
+    page.wait_for_timeout(500)
+    page.screenshot(path=str(outdir / f"list-date-filter-{lang}.png"))
+    page.keyboard.press("Escape")
+
+    page.locator('div[role="tablist"]').nth(1).locator('[role="tab"]').nth(3).click()
+    page.wait_for_timeout(500)
     tabs = first_view_tabs(page)
     tabs.nth(2).click()
-    page.wait_for_timeout(2500)
+    page.wait_for_selector('div[role="list"] [role="listitem"]', timeout=15000)
+    page.wait_for_timeout(2000)
     page.screenshot(path=str(outdir / f"wbs-{lang}.png"))
+    page.screenshot(path=str(outdir / f"wbs-legend-{lang}.png"))
 
     tabs = first_view_tabs(page)
     tabs.nth(0).click()

@@ -174,7 +174,7 @@
 
 ### V-11 同梱エージェントとスキルの読み込み
 
-- for-takt で確認済みの点を流用する（`.devin/skills/kirocrew-app-dev/SKILL.md` 参照）。新しく確認するのは、エージェントが `openChat` で開いたチャットから使えるかだけ
+- for-takt で確認済みの点を流用する（`.kiro/skills/kirocrew-app-dev/SKILL.md` 参照）。新しく確認するのは、エージェントが `openChat` で開いたチャットから使えるかだけ
 - **結果**
 
   （2026-11-07 確認）for-takt の知見（SKILL.md）を流用可能。`openChat` の `agent` オプションで同梱エージェントを指定できることを V-07 で確認

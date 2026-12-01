@@ -268,7 +268,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
 
 
 def allow_sandbox_proxy_for_localhost():
-    """Inside the Devin sandbox, localhost is in NO_PROXY but the host's
+    """Inside some sandboxed shells, localhost is in NO_PROXY but the host's
     published Docker ports are reachable through the sandbox's configured
     proxy. Outside that sandbox this function changes nothing."""
     if not os.environ.get("SANDBOX_RUNTIME"):

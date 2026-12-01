@@ -2,7 +2,7 @@
 
 **非公式です。** Redmine プロジェクトとは関係なく、承認も受けていません。
 
-Redmine のチケット検索・一覧・カンバンを [Kiro Crew](https://github.com/kirodotdev/KiroCrew) の中で使い、そのままチケットを Kiro のエージェントに渡せます。エージェントは MCP でチケットを読み、作業をして、結果をコメントとして Redmine に返します。書き込みは必ずあなたの承認を経ます。
+Redmine のチケット検索・一覧・カンバン・WBS・詳細確認を [Kiro Crew](https://github.com/kirodotdev/KiroCrew) の中で使い、そのままチケットを Kiro のエージェントに渡せます。エージェントは MCP でチケットを読み、作業をして、結果をコメントとして Redmine に返します。書き込みは必ずあなたの承認を経ます。
 
 **Human manages. AI executes. One board.**
 
@@ -10,23 +10,30 @@ Redmine のチケット検索・一覧・カンバンを [Kiro Crew](https://git
 - あなた本人の Redmine API キーを使うため、Redmine の権限とワークフローがそのまま適用されます。
 - Redmine **5.1.12** と **6.1.6** で動作確認済み。5.1 以降を推奨します。
 
+
 ![カンバン](docs/screenshots/kanban-ja.png)
 
 | 一覧 | WBS | 詳細 |
 |---|---|---|
 | ![一覧](docs/screenshots/list-ja.png) | ![WBS](docs/screenshots/wbs-ja.png) | ![詳細](docs/screenshots/issue-detail-ja.png) |
 
+| 期間フィルター | WBS の凡例 |
+|---|---|
+| ![期間フィルター](docs/screenshots/list-date-filter-ja.png) | ![WBS の凡例](docs/screenshots/wbs-legend-ja.png) |
+
 ## 機能
 
 | | |
 |---|---|
-| 検索 | キーワード（件名・説明・コメントを対象）、`#123` でチケットを直接開く、プロジェクト / ステータス / 担当者での絞り込み。条件は保存されて次回も残ります。 |
-| 一覧 | ソートとページネーションのあるテーブル。 |
-| カンバン | ステータスごとの列と件数表示。ドラッグ＆ドロップは、Redmine であなたに許可されている遷移先だけに絞ります。 |
-| WBS | 親子のツリーと期間の棒（ガント）。進み具合は子から積み上げます。 |
-| 詳細 | サイドパネルに説明・コメント・履歴、添付ファイル、子チケット・関連チケット、元の Redmine へのリンク。 |
+| 検索 | 手元のコピーに対して、件名・説明・同期済みコメントをキーワード検索。`#123` でチケットを直接開きます。条件は保存されて次回も残ります。 |
+| 絞り込み | プロジェクト / ステータス / 担当者 / トラッカーのプルダウンは、どれも同じ検索式を書き換えます。期間の絞り込みは「**どの日付で**」（更新日・作成日・期日・開始日・完了日）と「**いつ**」（今日・今週・過去 7/30 日・日付指定。期日と開始日では今後の期間も選べます）の 2 つのプルダウンです。 |
+| 一覧 | ソートとページネーションのあるテーブル。列を選べます。キーワードがあるときは関連度順に並べられます。 |
+| カンバン | 段階または担当者の列と件数表示、ドラッグ＆ドロップ。段階の列ではステータスを「未着手 / 対応中 / 確認待ち / 完了」にまとめます。既定では、解決・確認系の名前の未完了ステータスは「**確認待ち**」に入ります。ステータスを動かすドロップ先は、Redmine であなたに許可されている遷移先だけに絞ります。 |
+| WBS | 親子のツリーと期間の棒（ガント）。進み具合は子から積み上げます。棒は「完了・予定・期日超過・遅れ気味・順調」の 5 段階の色分けで、色と件数の凡例があります。件名列の幅は変えられ、棒のそばに件名も出せます。 |
+| 詳細 | サイドパネルに説明・コメント・履歴、添付ファイル、子チケット・関連チケット、似たチケット、コメント投稿、元の Redmine へのリンク。 |
 | Kiro に依頼 | 「調査して」「実装方針を考えて」「修正して」が、同梱エージェント `redmine-board-assistant` で**下書き**チャットを開きます。送信はあなたが押します。 |
-| MCP ツール | `redmine_search`、`redmine_get_issue`、`redmine_list_statuses`、`redmine_list_projects`（読み取り専用・自動承認）。`redmine_add_comment`、`redmine_update_status`（毎回あなたの承認が必要）。 |
+| ボードのチャット | 同梱エージェントとの埋め込みチャットで、いま開いている画面の内容を尋ねたり、画面に出す検索を切り替えさせたりできます。 |
+| MCP ツール | Redmine に書き込まないため自動承認: `redmine_search`、`redmine_similar_issues`、`redmine_board_current`、`redmine_wbs`、`redmine_get_issue`、`redmine_list_statuses`、`redmine_list_projects`、`redmine_board_show`（画面表示だけ）。`redmine_board_current` は Kiro が今の画面を読むツール、`redmine_wbs` は検索式の WBS を要約するツールです。Redmine に書き込む `redmine_add_comment` と `redmine_update_status` は毎回あなたの承認が必要です。 |
 | 言語 | Kiro Crew の言語設定に合わせて日本語・英語を切り替えます。 |
 
 ## セットアップ
@@ -42,7 +49,7 @@ Redmine のチケット検索・一覧・カンバンを [Kiro Crew](https://git
 4. **信頼（trust）の付与。** バックエンドは Kiro Crew ゲートウェイ内で動くため、第三者アプリには信頼の付与が必要です。ダッシュボード → Apps → Redmine Board → *Trust*、または App Store からのインストール・有効化の際に出る確認で許可してください。
 5. **有効化:** `kirocrew app enable redmine-board`（または Enable ボタン）。
 6. サイドバーの **Redmine** → **設定** を開き、Redmine の URL と API キーを入れて「接続テスト」→「保存」。
-7. 同じ設定画面の「同期するプロジェクト」で、検索・一覧・カンバンに出すプロジェクトを選んで保存します（親を選ぶと配下も含みます）。選んだプロジェクトのチケットを手元にコピーし、以降は 15 分ごとに差分を取り込みます。
+7. 同じ設定画面の「同期するプロジェクト」で、検索・一覧・カンバン・WBS に出すプロジェクトを選んで保存します（親を選ぶと配下も含みます）。選んだプロジェクトのチケットを手元にコピーし、以降は 15 分ごとに差分を取り込みます。
 
 ## セキュリティ上の注意
 
@@ -68,7 +75,14 @@ python3 testenv/seed.py http://localhost:18082 <admin-api-key> /tmp/redmine-env.
 
 ## Kiro Crew なしで画面を見る
 
-`preview/` は、本物の UI と backend を Kiro Crew の外で動かします。画面の確認とスクリーンショット用です。使い方は [preview/README.md](preview/README.md)。`docs/demo/` は検証用 Redmine の応答を記録した静的版で、Redmine もサーバーも無しで開けます。
+`preview/` は、本物の UI と backend を Kiro Crew の外で動かします。画面の確認とスクリーンショット用です。使い方は [preview/README.md](preview/README.md)。
+
+`docs/demo/` は検証用 Redmine の応答を記録した静的版です。Redmine もアプリの backend も不要です。次のようにローカルで配信して開いてください。
+
+```sh
+python3 -m http.server -d docs/demo 8000
+# ブラウザで http://localhost:8000/ を開く
+```
 
 ## 開発
 
@@ -79,7 +93,7 @@ cd ui && npm install --legacy-peer-deps && npx tsc --noEmit -p . && npm run buil
 kirocrew app update redmine-board --source .
 ```
 
-構成: `rb_core/`（Redmine クライアント・検索アダプター。標準ライブラリのみ・共有）、`backend/`（ダッシュボード用ルート）、`mcp/server.py`（stdio MCP サーバー）、`agents/` + `skills/`（同梱エージェント）、`ui/`（React。`ui/dist/index.mjs` はコミット済み）。設計と検証の記録は `docs/SPEC.md`、`docs/VERIFICATION.md`。
+構成: `rb_core/`（Redmine クライアント・検索式・手元の SQLite+FTS5 コピーと同期。標準ライブラリのみ・共有）、`backend/`（ダッシュボード用ルート）、`mcp/server.py`（stdio MCP サーバー）、`agents/` + `skills/`（同梱エージェント）、`ui/`（React。`ui/dist/index.mjs` はコミット済み）。設計と検証の記録は `docs/SPEC.md`、`docs/SPEC-search-board.md`、`docs/SPEC-local-index.md`、`docs/SPEC-wbs.md`、`docs/VERIFICATION.md`。
 
 ## ライセンス
 

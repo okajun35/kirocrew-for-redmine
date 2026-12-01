@@ -4,7 +4,7 @@
 
 **Unofficial.** Not affiliated with or endorsed by the Redmine project.
 
-Search, list and kanban your Redmine issues inside [Kiro Crew](https://github.com/kirodotdev/KiroCrew), then hand an issue to a Kiro agent. The agent reads the issue over MCP, does the work, and posts the result back to Redmine as a comment — only after you approve the write.
+Search your Redmine issues and see them as a list, kanban or WBS inside [Kiro Crew](https://github.com/kirodotdev/KiroCrew), then hand an issue to a Kiro agent. The agent reads the issue over MCP, does the work, and posts the result back to Redmine as a comment — only after you approve the write.
 
 **Human manages. AI executes. One board.**
 
@@ -12,23 +12,30 @@ Search, list and kanban your Redmine issues inside [Kiro Crew](https://github.co
 - Your own Redmine API key, so Redmine's permissions and workflow apply as-is.
 - Tested against Redmine **5.1.12** and **6.1.6**. 5.1 or later is recommended.
 
+
 ![Kanban](docs/screenshots/kanban-en.png)
 
 | List | WBS | Detail |
 |---|---|---|
 | ![List](docs/screenshots/list-en.png) | ![WBS](docs/screenshots/wbs-en.png) | ![Detail](docs/screenshots/issue-detail-en.png) |
 
+| Period filter | WBS legend |
+|---|---|
+| ![Period filter](docs/screenshots/list-date-filter-en.png) | ![WBS legend](docs/screenshots/wbs-legend-en.png) |
+
 ## Features
 
 | | |
 |---|---|
-| Search | Keyword (subject, description and comments), `#123` jumps to an issue, project / status / assignee filters. Filters persist across visits. |
-| List | Sortable table with paging. |
-| Kanban | One column per status, counts per column, drag & drop limited to the transitions Redmine allows you. |
-| WBS | Parent/child tree with date bars (Gantt) and progress rolled up from subtasks. |
-| Detail | Side panel with description, comments and history, attachments, subtasks, relations, link to Redmine. |
+| Search | Keyword search of subject, description and synchronized comments in the local copy. `#123` jumps to an issue. Filters persist across visits. |
+| Filters | Project / status / assignee / tracker dropdowns rewrite one shared query expression. The period filter has two dropdowns: **which date** (updated, created, due, start or closed) and **when** (today, this week, past 7/30 days, a custom range, and future ranges for due/start dates). |
+| List | Sortable, paginated table with selectable columns. Keyword searches can be ordered by relevance. |
+| Kanban | Stage or assignee columns, counts per column, and drag & drop. Stage columns group statuses into To do / In progress / In review / Done. By default, open statuses named like a review or confirmation step go to **In review**. Status drops are limited to the transitions Redmine allows you. |
+| WBS | Parent/child tree with date bars (Gantt) and progress rolled up from subtasks. Bars use five schedule-health colors — done, planned, overdue, behind and on track — with a legend and counts. The subject column is resizable, and subjects can be shown next to bars. |
+| Detail | Side panel with description, comments and history, attachments, subtasks, relations, similar issues, comment posting, and a link to Redmine. |
 | Ask Kiro | "Investigate" / "Plan the fix" / "Fix it" opens a **draft** chat with the bundled `redmine-board-assistant` agent. You press Send. |
-| MCP tools | `redmine_search`, `redmine_get_issue`, `redmine_list_statuses`, `redmine_list_projects` (auto-approved, read-only); `redmine_add_comment`, `redmine_update_status` (need your approval every time). |
+| Board chat | An embedded chat with the bundled agent can answer questions about what the open page shows and can switch the page to a query it builds for you. |
+| MCP tools | Auto-approved because they do not write to Redmine: `redmine_search`, `redmine_similar_issues`, `redmine_board_current`, `redmine_wbs`, `redmine_get_issue`, `redmine_list_statuses`, `redmine_list_projects`, and `redmine_board_show` (display-only). `redmine_board_current` lets Kiro read the current screen; `redmine_wbs` summarizes a WBS query. Approval is required every time for the Redmine writes `redmine_add_comment` and `redmine_update_status`. |
 | Languages | Japanese and English, following the Kiro Crew language setting. |
 
 ## Setup
@@ -44,7 +51,7 @@ Search, list and kanban your Redmine issues inside [Kiro Crew](https://github.co
 4. **Trust** it. The backend runs inside the Kiro Crew gateway, so third-party apps need your trust: Dashboard → Apps → Redmine Board → *Trust*, or accept the trust prompt during install / enable from the App Store.
 5. **Enable** it: `kirocrew app enable redmine-board` (or the Enable button).
 6. Open **Redmine** in the sidebar → **Settings**. Enter the Redmine URL and your API key, press *Test connection*, then *Save*.
-7. In the same Settings page, pick the **Projects to sync** (a parent includes its subprojects) and save. Their issues are copied to this machine for search, list and board, and new changes are pulled every 15 minutes.
+7. In the same Settings page, pick the **Projects to sync** (a parent includes its subprojects) and save. Their issues are copied to this machine for search, list, board and WBS, and new changes are pulled every 15 minutes.
 
 ## Security notes
 
@@ -70,7 +77,14 @@ Keep seed output **outside** the app directory: a local `kirocrew app install` c
 
 ## Preview without Kiro Crew
 
-`preview/` runs the real UI and backend outside Kiro Crew, for checking screens and taking screenshots. See [preview/README.md](preview/README.md). `docs/demo/` is a static build with recorded data from the test Redmine; it opens without Redmine or a server.
+`preview/` runs the real UI and backend outside Kiro Crew, for checking screens and taking screenshots. See [preview/README.md](preview/README.md).
+
+`docs/demo/` is a static build with recorded data from the test Redmine. It needs no Redmine and no app backend; serve it locally and open it in a browser:
+
+```sh
+python3 -m http.server -d docs/demo 8000
+# then open http://localhost:8000/
+```
 
 ## Development
 
@@ -81,7 +95,7 @@ cd ui && npm install --legacy-peer-deps && npx tsc --noEmit -p . && npm run buil
 kirocrew app update redmine-board --source .
 ```
 
-Layout: `rb_core/` (Redmine client, search adapter — stdlib only, shared), `backend/` (dashboard routes), `mcp/server.py` (stdio MCP server), `agents/` + `skills/` (bundled agent), `ui/` (React; `ui/dist/index.mjs` is committed). Design and verification notes: `docs/SPEC.md`, `docs/VERIFICATION.md`.
+Layout: `rb_core/` (Redmine client, query parser, local SQLite+FTS5 index and sync — stdlib only, shared), `backend/` (dashboard routes), `mcp/server.py` (stdio MCP server), `agents/` + `skills/` (bundled agent), `ui/` (React; `ui/dist/index.mjs` is committed). Design and verification notes: `docs/SPEC.md`, `docs/SPEC-search-board.md`, `docs/SPEC-local-index.md`, `docs/SPEC-wbs.md`, `docs/VERIFICATION.md`.
 
 ## License
 

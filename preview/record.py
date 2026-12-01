@@ -18,6 +18,11 @@ import urllib.request
 
 API = "/api/apps/redmine-board"
 EXPRESSIONS = ["assignee:me", "author:me -assignee:me", "due:overdue", ""]
+DATE_FILTER_EXPRESSIONS = [
+    "assignee:me updated:today",
+    "assignee:me updated:<7d",
+    "assignee:me updated:<30d",
+]
 WBS_GROUPS = ["project", "category", "version", "assignee", "none"]
 MAX_DETAIL_IDS = 15
 
@@ -120,6 +125,15 @@ def main():
                             issue_ids.append(it["id"])
         for group in WBS_GROUPS:
             record(args.server, "/wbs" + qs({"query": expr, "group": group}), responses)
+
+    for expr in DATE_FILTER_EXPRESSIONS:
+        record(args.server, "/issues" + qs({
+            "query": expr, "sort": "updated_on:desc", "offset": 0, "limit": 50,
+        }), responses)
+        record(args.server, "/board" + qs({
+            "query": expr, "perColumn": 30, "sort": "updated_on:desc", "axis": "stage",
+        }), responses)
+        record(args.server, "/wbs" + qs({"query": expr, "group": "project"}), responses)
 
     # Details and similar issues for cards visible in the recorded first page.
     for iid in issue_ids[:MAX_DETAIL_IDS]:
