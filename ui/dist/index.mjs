@@ -1,9 +1,9 @@
 import { jsxs as c, jsx as n, Fragment as Ce } from "react/jsx-runtime";
 import * as Lt from "@kirocrew/app-sdk";
 import { useAppApi as ce, useChatLauncher as tn, ChatEmbed as nn, useNotify as sn } from "@kirocrew/app-sdk";
-import { Badge as Ne, Btn as H, ErrorNotice as ye, MarkdownRenderer as Ot, EmptyState as Ge, SegmentedControl as rt, Input as je, Card as Ue, CardTitle as Ve, PageHeader as on } from "@kirocrew/app-sdk/ui";
+import { Badge as Ne, Btn as H, ErrorNotice as ye, MarkdownRenderer as Ot, EmptyState as Je, SegmentedControl as at, Input as je, Card as Ve, CardTitle as Ge, PageHeader as on } from "@kirocrew/app-sdk/ui";
 import { useQuery as pe, useQueryClient as Be, useMutation as Pe, keepPreviousData as Et, useQueries as rn, QueryClient as an, QueryClientProvider as ln } from "@tanstack/react-query";
-import { useState as F, useEffect as oe, useRef as ge, useMemo as ae, useCallback as Me } from "react";
+import { useState as F, useEffect as se, useRef as ge, useMemo as ae, useCallback as Me } from "react";
 const cn = {
   appTitle: "Redmine Board",
   appSubtitle: "Redmine のチケットを探して、見て、Kiro に任せる（非公式）",
@@ -698,13 +698,13 @@ const Ft = [
   "project",
   "version",
   "category"
-], pt = [
+], mt = [
   "commentCount",
   "lastCommentOn",
   "lastCommentBy",
   "completedOn",
   "assigneeChanges"
-], pn = ["id", "subject", "status", "assignee", "due", "updated"], mn = /* @__PURE__ */ new Set([...Ft, ...pt]), Bt = (e) => pt.includes(e), at = (e) => /^cf:\d+$/.test(e), hn = {
+], pn = ["id", "subject", "status", "assignee", "due", "updated"], mn = /* @__PURE__ */ new Set([...Ft, ...mt]), Bt = (e) => mt.includes(e), it = (e) => /^cf:\d+$/.test(e), hn = {
   id: "id",
   subject: "subject",
   status: "status",
@@ -721,86 +721,86 @@ const Ft = [
   version: "fixed_version",
   category: "category"
 };
-function it(e) {
+function lt(e) {
   if (!Array.isArray(e)) return;
-  const t = [...new Set(e.filter((s) => typeof s == "string" && (mn.has(s) || at(s))))];
+  const t = [...new Set(e.filter((s) => typeof s == "string" && (mn.has(s) || it(s))))];
   return t.length ? t.slice(0, 40) : void 0;
 }
 function gn(e) {
   const t = /* @__PURE__ */ new Map();
-  for (const s of e) for (const a of s.customFields ?? []) t.has(a.id) || t.set(a.id, a.name);
-  return [...t].map(([s, a]) => ({ id: s, name: a }));
+  for (const s of e) for (const r of s.customFields ?? []) t.has(r.id) || t.set(r.id, r.name);
+  return [...t].map(([s, r]) => ({ id: s, name: r }));
 }
-const ne = "/api/apps/redmine-board", fn = "redmine-board-assistant", Mt = "redmine-board:view", yn = "assignee:me", wt = { expr: yn, tab: "board", sort: "updated_on:desc" }, lt = /(?:^|\s)(?:project|プロジェクト):("?)([^\s",]+)\1(?=\s|$)/g;
+const ne = "/api/apps/redmine-board", fn = "redmine-board-assistant", Mt = "redmine-board:view", yn = "assignee:me", wt = { expr: yn, tab: "board", sort: "updated_on:desc" }, ct = /(?:^|\s)(?:project|プロジェクト):("?)([^\s",]+)\1(?=\s|$)/g;
 function Ht(e) {
   var t;
-  return lt.lastIndex = 0, ((t = lt.exec(e)) == null ? void 0 : t[2]) ?? null;
+  return ct.lastIndex = 0, ((t = ct.exec(e)) == null ? void 0 : t[2]) ?? null;
 }
 function bn(e, t) {
-  const s = e.replace(lt, " ").replace(/\s{2,}/g, " ").trim();
-  return t ? Xe(s, `project:${t}`) : s;
+  const s = e.replace(ct, " ").replace(/\s{2,}/g, " ").trim();
+  return t ? Ze(s, `project:${t}`) : s;
 }
 function fe(e) {
   const t = [];
-  let s = "", a = !1;
-  for (const i of e)
-    i === '"' ? (a = !a, s += i) : /\s/.test(i) && !a ? (s && t.push(s), s = "") : s += i;
+  let s = "", r = !1;
+  for (const l of e)
+    l === '"' ? (r = !r, s += l) : /\s/.test(l) && !r ? (s && t.push(s), s = "") : s += l;
   return s && t.push(s), t;
 }
-const Je = /^-?[^\s:"]+:/;
+const Qe = /^-?[^\s:"]+:/;
 function vn(e) {
-  return fe(e).filter((t) => !Je.test(t)).join(" ");
+  return fe(e).filter((t) => !Qe.test(t)).join(" ");
 }
 function xt(e, t) {
-  const s = fe(t), a = (l) => l.replace(/^-/, "").split(":")[0], i = new Set(s.filter((l) => Je.test(l)).map(a));
-  return [...fe(e).filter((l) => Je.test(l) && !i.has(a(l))), ...s].join(" ");
+  const s = fe(t), r = (i) => i.replace(/^-/, "").split(":")[0], l = new Set(s.filter((i) => Qe.test(i)).map(r));
+  return [...fe(e).filter((i) => Qe.test(i) && !l.has(r(i))), ...s].join(" ");
 }
 function Ee(e, t) {
-  const s = fe(e).find((a) => a.startsWith(`${t}:`));
+  const s = fe(e).find((r) => r.startsWith(`${t}:`));
   return s ? s.slice(t.length + 1).replace(/^"|"$/g, "") : null;
 }
 function $e(e, t, s) {
-  const i = fe(e).filter((r) => !r.startsWith(`${t}:`) && !r.startsWith(`-${t}:`)).join(" ");
-  return s ? Xe(i, `${t}:${Ye(s)}`) : i;
+  const l = fe(e).filter((a) => !a.startsWith(`${t}:`) && !a.startsWith(`-${t}:`)).join(" ");
+  return s ? Ze(l, `${t}:${Xe(s)}`) : l;
 }
-const St = ["mine", "requested", "overdue", "all"], Qe = {
+const St = ["mine", "requested", "overdue", "all"], Ye = {
   mine: ["assignee:me"],
   requested: ["author:me", "-assignee:me"],
   overdue: ["due:overdue"],
   all: []
-}, wn = /* @__PURE__ */ new Set(["project", "subproject", "status", "assignee", "tracker"]), Wt = new Set(Object.values(Qe).flat());
+}, wn = /* @__PURE__ */ new Set(["project", "subproject", "status", "assignee", "tracker"]), _t = new Set(Object.values(Ye).flat());
 function xn(e) {
   return fe(e).filter(
-    (t) => Je.test(t) && !Wt.has(t) && !wn.has(t.split(":")[0])
+    (t) => Qe.test(t) && !_t.has(t) && !wn.has(t.split(":")[0])
   );
 }
 function Sn(e, t) {
-  const s = fe(e), a = s.indexOf(t);
-  return a < 0 ? e : [...s.slice(0, a), ...s.slice(a + 1)].join(" ");
+  const s = fe(e), r = s.indexOf(t);
+  return r < 0 ? e : [...s.slice(0, r), ...s.slice(r + 1)].join(" ");
 }
-const kn = new Set(Object.values(Qe).flat());
-function _t(e) {
+const kn = new Set(Object.values(Ye).flat());
+function Wt(e) {
   const t = new Set(fe(e));
   return t.has("author:me") && t.has("-assignee:me") ? "requested" : t.has("assignee:me") ? "mine" : t.has("due:overdue") ? "overdue" : "all";
 }
-function Ze(e, t) {
-  const s = Qe[t].map((r) => r.replace(/^-/, "").split(":")[0]), a = (r) => s.some((l) => r.startsWith(`${l}:`) || r.startsWith(`-${l}:`)), i = fe(e).filter((r) => !kn.has(r) && !a(r));
-  return [...Qe[t], ...i].join(" ");
+function tt(e, t) {
+  const s = Ye[t].map((a) => a.replace(/^-/, "").split(":")[0]), r = (a) => s.some((i) => a.startsWith(`${i}:`) || a.startsWith(`-${i}:`)), l = fe(e).filter((a) => !kn.has(a) && !r(a));
+  return [...Ye[t], ...l].join(" ");
 }
-function mt(e) {
-  const t = [...new Set(e)], s = new Map(t.map((r) => [r, r]));
+function ht(e) {
+  const t = [...new Set(e)], s = new Map(t.map((a) => [a, a]));
   if (t.length < 2) return s;
-  const a = t.map((r) => r.split("_")), i = new Set(a[0].filter((r) => a.every((l) => l.includes(r))));
-  return i.size && t.forEach((r, l) => {
-    const h = a[l].filter((g) => !i.has(g)).join("_");
-    h && s.set(r, h);
+  const r = t.map((a) => a.split("_")), l = new Set(r[0].filter((a) => r.every((i) => i.includes(a))));
+  return l.size && t.forEach((a, i) => {
+    const f = r[i].filter((g) => !l.has(g)).join("_");
+    f && s.set(a, f);
   }), s;
 }
 function kt() {
   try {
     const e = localStorage.getItem(Mt);
     if (e) {
-      const t = { ...wt, ...JSON.parse(e) }, s = it(t.columns);
+      const t = { ...wt, ...JSON.parse(e) }, s = lt(t.columns);
       return s ? t.columns = s : delete t.columns, t;
     }
   } catch {
@@ -813,10 +813,10 @@ function Ct(e) {
   } catch {
   }
 }
-function Ye(e) {
+function Xe(e) {
   return /\s/.test(e) ? `"${e}"` : e;
 }
-function Xe(e, t) {
+function Ze(e, t) {
   const s = e.trim();
   return s ? `${s} ${t}` : t;
 }
@@ -824,10 +824,10 @@ function $t(e, t) {
   const s = e.indexOf(t);
   return s < 0 ? e : (e.slice(0, s) + e.slice(s + t.length)).replace(/\s{2,}/g, " ").trim();
 }
-function ve(e) {
+function be(e) {
   const t = new URLSearchParams();
-  for (const [a, i] of Object.entries(e))
-    i != null && i !== "" && t.set(a, String(i));
+  for (const [r, l] of Object.entries(e))
+    l != null && l !== "" && t.set(r, String(l));
   const s = t.toString();
   return s ? `?${s}` : "";
 }
@@ -840,7 +840,7 @@ function Ie(e) {
   var t;
   return e ? ((t = Re.fmtDate) == null ? void 0 : t.call(Re, e)) ?? new Date(e).toLocaleDateString() : "—";
 }
-function ht(e) {
+function et(e) {
   const t = e == null ? void 0 : e.body;
   if (typeof t == "string")
     try {
@@ -850,23 +850,23 @@ function ht(e) {
     }
   return null;
 }
-function be(e, t, s) {
-  const a = ht(e);
-  if (a) {
-    const i = t(a);
-    if (i) return i;
+function ve(e, t, s) {
+  const r = et(e);
+  if (r) {
+    const l = t(r);
+    if (l) return l;
   }
   if (e && typeof e == "object") {
-    const i = e;
-    if (typeof i.body == "string" && i.body) {
+    const l = e;
+    if (typeof l.body == "string" && l.body) {
       try {
-        const r = JSON.parse(i.body);
-        if (typeof (r == null ? void 0 : r.error) == "string") return r.error;
+        const a = JSON.parse(l.body);
+        if (typeof (a == null ? void 0 : a.error) == "string") return a.error;
       } catch {
       }
-      return i.body;
+      return l.body;
     }
-    if (typeof i.message == "string" && i.message) return i.message;
+    if (typeof l.message == "string" && l.message) return l.message;
   }
   return s;
 }
@@ -903,7 +903,7 @@ function gt(e) {
   return /(immediate|urgent|至急|今すぐ|緊急)/.test(t) ? "err" : /(high|高)/.test(t) ? "warn" : "muted";
 }
 function Cn(e, t, s) {
-  return t == null || t === "" ? null : `${s ? "-" : ""}${e}:${Ye(t)}`;
+  return t == null || t === "" ? null : `${s ? "-" : ""}${e}:${Xe(t)}`;
 }
 const Kt = ["todo", "doing", "review", "done"], $n = [
   "resolved",
@@ -923,17 +923,17 @@ function Nn(e) {
   return $n.some((s) => t.includes(s));
 }
 function jn(e, t) {
-  var h;
-  const s = new Set(e.map((g) => g.id)), a = /* @__PURE__ */ new Map();
-  for (const [g, R] of Object.entries(t))
-    s.has(Number(g)) && Kt.includes(R) && a.set(Number(g), R);
-  const i = [...a.values()].includes("todo"), r = (h = e.find((g) => !g.isClosed)) == null ? void 0 : h.id, l = /* @__PURE__ */ new Map();
+  var f;
+  const s = new Set(e.map((g) => g.id)), r = /* @__PURE__ */ new Map();
+  for (const [g, $] of Object.entries(t))
+    s.has(Number(g)) && Kt.includes($) && r.set(Number(g), $);
+  const l = [...r.values()].includes("todo"), a = (f = e.find((g) => !g.isClosed)) == null ? void 0 : f.id, i = /* @__PURE__ */ new Map();
   for (const g of e)
-    l.set(
+    i.set(
       g.id,
-      a.get(g.id) ?? (g.isClosed ? "done" : g.id === r && !i ? "todo" : Nn(g.name) ? "review" : "doing")
+      r.get(g.id) ?? (g.isClosed ? "done" : g.id === a && !l ? "todo" : Nn(g.name) ? "review" : "doing")
     );
-  return l;
+  return i;
 }
 const qt = "redmine-board:axis";
 function Dn() {
@@ -950,19 +950,19 @@ function Tn(e) {
   }
 }
 function zt(e) {
-  const [t, s, a] = e.split("-").map(Number), i = /* @__PURE__ */ new Date(), r = Date.UTC(i.getFullYear(), i.getMonth(), i.getDate());
-  return Math.round((Date.UTC(t, s - 1, a) - r) / 864e5);
+  const [t, s, r] = e.split("-").map(Number), l = /* @__PURE__ */ new Date(), a = Date.UTC(l.getFullYear(), l.getMonth(), l.getDate());
+  return Math.round((Date.UTC(t, s - 1, r) - a) / 864e5);
 }
 function Rn(e) {
   return !!e.dueDate && !e.status.isClosed && zt(e.dueDate) < 0;
 }
 function An(e, t, s) {
-  var a;
+  var r;
   return [
     e.promptIntro[t],
     "",
     `- ${e.promptIssue}: #${s.id} (${s.url})`,
-    `- ${e.promptProject}: ${((a = s.project) == null ? void 0 : a.name) ?? "—"}`,
+    `- ${e.promptProject}: ${((r = s.project) == null ? void 0 : r.name) ?? "—"}`,
     `- ${e.promptSubject}: "${s.subject.replace(/[\r\n]+/g, " ").slice(0, 200)}"`,
     "",
     e.promptRules
@@ -976,19 +976,19 @@ function Se({ label: e, children: t }) {
   ] });
 }
 function In({ name: e, from: t, to: s }) {
-  const a = re(), i = (l) => !!l && (l.includes(`
-`) || l.length > 80);
-  if (!i(t) && !i(s))
-    return /* @__PURE__ */ n("div", { className: "text-sm text-muted", style: { fontSize: 12 }, children: a.changed(e, t, s) });
-  const r = (l, h) => /* @__PURE__ */ c("div", { style: { marginTop: 4 }, children: [
-    /* @__PURE__ */ n("div", { className: "text-muted", style: { fontSize: 11 }, children: l }),
-    /* @__PURE__ */ n("div", { style: { whiteSpace: "pre-wrap", fontSize: 12, padding: "4px 6px", border: "1px solid var(--border)", borderRadius: 4 }, children: (h ?? "—").replace(/\r\n/g, `
+  const r = re(), l = (i) => !!i && (i.includes(`
+`) || i.length > 80);
+  if (!l(t) && !l(s))
+    return /* @__PURE__ */ n("div", { className: "text-sm text-muted", style: { fontSize: 12 }, children: r.changed(e, t, s) });
+  const a = (i, f) => /* @__PURE__ */ c("div", { style: { marginTop: 4 }, children: [
+    /* @__PURE__ */ n("div", { className: "text-muted", style: { fontSize: 11 }, children: i }),
+    /* @__PURE__ */ n("div", { style: { whiteSpace: "pre-wrap", fontSize: 12, padding: "4px 6px", border: "1px solid var(--border)", borderRadius: 4 }, children: (f ?? "—").replace(/\r\n/g, `
 `) })
   ] });
   return /* @__PURE__ */ c("details", { className: "text-sm", style: { fontSize: 12 }, children: [
-    /* @__PURE__ */ n("summary", { className: "text-muted", style: { cursor: "pointer" }, children: a.changedLong(e) }),
-    r(a.changedAfter, s),
-    r(a.changedBefore, t)
+    /* @__PURE__ */ n("summary", { className: "text-muted", style: { cursor: "pointer" }, children: r.changedLong(e) }),
+    a(r.changedAfter, s),
+    a(r.changedBefore, t)
   ] });
 }
 function Pn(e) {
@@ -997,95 +997,95 @@ function Pn(e) {
 }
 function Nt({ text: e, onOpenIssue: t }) {
   const s = Pn(e.replace(/\r\n/g, `
-`)).replace(/(^|\W)#(\d{1,9})\b/g, (a, i, r) => `${i}[#${r}](#issue-${r})`);
+`)).replace(/(^|\W)#(\d{1,9})\b/g, (r, l, a) => `${l}[#${a}](#issue-${a})`);
   return /* @__PURE__ */ n(
     "div",
     {
-      onClick: (a) => {
-        var l;
-        const i = a.target.closest("a"), r = (l = i == null ? void 0 : i.getAttribute("href")) == null ? void 0 : l.match(/^#issue-(\d+)$/);
-        r && (a.preventDefault(), t(Number(r[1])));
+      onClick: (r) => {
+        var i;
+        const l = r.target.closest("a"), a = (i = l == null ? void 0 : l.getAttribute("href")) == null ? void 0 : i.match(/^#issue-(\d+)$/);
+        a && (r.preventDefault(), t(Number(a[1])));
       },
       children: /* @__PURE__ */ n(Ot, { content: s })
     }
   );
 }
 function Ln({ id: e, onOpenIssue: t }) {
-  const s = ce(), a = re(), [i, r] = F(!1);
-  oe(() => r(!1), [e]);
-  const l = pe({
+  const s = ce(), r = re(), [l, a] = F(!1);
+  se(() => a(!1), [e]);
+  const i = pe({
     queryKey: ["similar", e],
-    queryFn: ({ signal: h }) => s.get(`${ne}/similar${ve({ id: e, limit: 5 })}`, { signal: h }),
-    enabled: i,
+    queryFn: ({ signal: f }) => s.get(`${ne}/similar${be({ id: e, limit: 5 })}`, { signal: f }),
+    enabled: l,
     staleTime: 5 * 6e4
   });
   return /* @__PURE__ */ c("section", { children: [
     /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { marginBottom: 4 }, children: [
-      /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, margin: 0 }, children: a.similarTitle }),
-      i ? null : /* @__PURE__ */ n(H, { onClick: () => r(!0), title: a.similarHint, style: { marginLeft: "auto", fontSize: 12 }, children: a.similarFind })
+      /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, margin: 0 }, children: r.similarTitle }),
+      l ? null : /* @__PURE__ */ n(H, { onClick: () => a(!0), title: r.similarHint, style: { marginLeft: "auto", fontSize: 12 }, children: r.similarFind })
     ] }),
-    i ? l.error ? /* @__PURE__ */ n(ye, { message: be(l.error, a.errorFor, a.errorGeneric) }) : l.data ? l.data.issues.length ? /* @__PURE__ */ n("ul", { style: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6 }, children: l.data.issues.map((h) => /* @__PURE__ */ c("li", { children: [
+    l ? i.error ? /* @__PURE__ */ n(ye, { message: ve(i.error, r.errorFor, r.errorGeneric) }) : i.data ? i.data.issues.length ? /* @__PURE__ */ n("ul", { style: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6 }, children: i.data.issues.map((f) => /* @__PURE__ */ c("li", { children: [
       /* @__PURE__ */ c(
         "a",
         {
-          href: `#issue-${h.id}`,
+          href: `#issue-${f.id}`,
           onClick: (g) => {
-            g.preventDefault(), t(h.id);
+            g.preventDefault(), t(f.id);
           },
           className: "text-sm",
           children: [
             "#",
-            h.id,
+            f.id,
             " ",
-            h.subject
+            f.subject
           ]
         }
       ),
       " ",
-      /* @__PURE__ */ n(Ne, { variant: h.status.isClosed ? "muted" : "aim", children: h.status.name }),
-      /* @__PURE__ */ n("div", { className: "text-sm text-muted", style: { fontSize: 11 }, children: h.common.length ? a.similarCommon(a.listJoin(h.common)) : (h.snippet ?? "").replace(/\s+/g, " ").slice(0, 80) })
-    ] }, h.id)) }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: a.similarNone }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: a.loading }) : null
+      /* @__PURE__ */ n(Ne, { variant: f.status.isClosed ? "muted" : "aim", children: f.status.name }),
+      /* @__PURE__ */ n("div", { className: "text-sm text-muted", style: { fontSize: 11 }, children: f.common.length ? r.similarCommon(r.listJoin(f.common)) : (f.snippet ?? "").replace(/\s+/g, " ").slice(0, 80) })
+    ] }, f.id)) }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: r.similarNone }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: r.loading }) : null
   ] });
 }
 function On({ id: e, userName: t }) {
-  const s = ce(), a = Be(), i = re(), [r, l] = F(""), [h, g] = F(!1), [R, v] = F(null), A = Pe({
-    mutationFn: () => s.post(`${ne}/issue/comment`, { id: e, body: r }),
+  const s = ce(), r = Be(), l = re(), [a, i] = F(""), [f, g] = F(!1), [$, y] = F(null), A = Pe({
+    mutationFn: () => s.post(`${ne}/issue/comment`, { id: e, body: a }),
     onSuccess: () => {
-      l(""), g(!1), v(null), a.invalidateQueries({ queryKey: ["issue", e] });
+      i(""), g(!1), y(null), r.invalidateQueries({ queryKey: ["issue", e] });
     },
-    onError: (d) => v(be(d, i.errorFor, i.errorGeneric))
+    onError: (d) => y(ve(d, l.errorFor, l.errorGeneric))
   });
   return /* @__PURE__ */ c("section", { style: { ...Q.card, padding: 10 }, children: [
     /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { marginBottom: 6 }, children: [
-      /* @__PURE__ */ n("strong", { className: "text-sm", children: i.commentTitle }),
-      t ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", style: { fontSize: 12 }, children: i.commentAs(t) }) : null,
-      /* @__PURE__ */ n(H, { onClick: () => g((d) => !d), style: { marginLeft: "auto", fontSize: 12 }, children: h ? i.commentEdit : i.commentPreview })
+      /* @__PURE__ */ n("strong", { className: "text-sm", children: l.commentTitle }),
+      t ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", style: { fontSize: 12 }, children: l.commentAs(t) }) : null,
+      /* @__PURE__ */ n(H, { onClick: () => g((d) => !d), style: { marginLeft: "auto", fontSize: 12 }, children: f ? l.commentEdit : l.commentPreview })
     ] }),
-    h ? /* @__PURE__ */ n("div", { style: { minHeight: 60 }, children: r.trim() ? /* @__PURE__ */ n(Ot, { content: r }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: i.commentEmpty }) }) : /* @__PURE__ */ n(
+    f ? /* @__PURE__ */ n("div", { style: { minHeight: 60 }, children: a.trim() ? /* @__PURE__ */ n(Ot, { content: a }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: l.commentEmpty }) }) : /* @__PURE__ */ n(
       "textarea",
       {
-        value: r,
-        onChange: (d) => l(d.target.value),
-        placeholder: i.commentPlaceholder,
+        value: a,
+        onChange: (d) => i(d.target.value),
+        placeholder: l.commentPlaceholder,
         rows: 3,
         style: { width: "100%", fontSize: 13, resize: "vertical" }
       }
     ),
-    R ? /* @__PURE__ */ n("p", { className: "text-sm", style: { color: "var(--err, #d33)" }, children: R }) : null,
-    /* @__PURE__ */ n("div", { style: { marginTop: 6, textAlign: "right" }, children: /* @__PURE__ */ n(H, { primary: !0, disabled: !r.trim() || A.isPending, onClick: () => A.mutate(), children: A.isPending ? i.commentPosting : i.commentPost }) })
+    $ ? /* @__PURE__ */ n("p", { className: "text-sm", style: { color: "var(--err, #d33)" }, children: $ }) : null,
+    /* @__PURE__ */ n("div", { style: { marginTop: 6, textAlign: "right" }, children: /* @__PURE__ */ n(H, { primary: !0, disabled: !a.trim() || A.isPending, onClick: () => A.mutate(), children: A.isPending ? l.commentPosting : l.commentPost }) })
   ] });
 }
 function En({
   id: e,
   onClose: t,
   onOpenIssue: s,
-  user: a
+  user: r
 }) {
-  var v, A, d, S, $;
-  const i = ce(), r = re(), { openChat: l } = tn(), h = pe({
+  var y, A, d, S, N;
+  const l = ce(), a = re(), { openChat: i } = tn(), f = pe({
     queryKey: ["issue", e],
-    queryFn: ({ signal: b }) => i.get(`${ne}/issue${ve({ id: e })}`, { signal: b })
-  }), g = h.data, R = (b) => g && l({ agent: fn, message: An(r, b, g), autoSend: !1 });
+    queryFn: ({ signal: v }) => l.get(`${ne}/issue${be({ id: e })}`, { signal: v })
+  }), g = f.data, $ = (v) => g && i({ agent: fn, message: An(a, v, g), autoSend: !1 });
   return /* @__PURE__ */ c(
     "aside",
     {
@@ -1109,15 +1109,15 @@ function En({
           g ? /* @__PURE__ */ n(Ne, { variant: g.status.isClosed ? "muted" : "aim", children: g.status.isClosed ? `✓ ${g.status.name}` : g.status.name }) : null,
           /* @__PURE__ */ c("span", { style: { marginLeft: "auto" }, className: "flex gap-2", children: [
             g && He(g.url) ? /* @__PURE__ */ c("a", { href: He(g.url), target: "_blank", rel: "noopener noreferrer", className: "text-sm", children: [
-              r.detailOpenRedmine,
+              a.detailOpenRedmine,
               " ↗"
             ] }) : null,
-            /* @__PURE__ */ n(H, { onClick: t, "aria-label": r.detailClose, children: "✕" })
+            /* @__PURE__ */ n(H, { onClick: t, "aria-label": a.detailClose, children: "✕" })
           ] })
         ] }),
         /* @__PURE__ */ c("div", { style: { overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 14 }, children: [
-          h.error ? /* @__PURE__ */ n(ye, { message: be(h.error, r.errorFor, r.errorGeneric) }) : null,
-          !g && !h.error ? /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: r.loading }) : null,
+          f.error ? /* @__PURE__ */ n(ye, { message: ve(f.error, a.errorFor, a.errorGeneric) }) : null,
+          !g && !f.error ? /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: a.loading }) : null,
           g ? /* @__PURE__ */ c(Ce, { children: [
             /* @__PURE__ */ c("h2", { style: { fontSize: 16, fontWeight: 600, lineHeight: 1.4, margin: 0 }, children: [
               g.tracker ? /* @__PURE__ */ c("span", { style: Q.muted, children: [
@@ -1128,104 +1128,115 @@ function En({
               g.subject
             ] }),
             /* @__PURE__ */ c("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }, children: [
-              /* @__PURE__ */ n(Se, { label: r.colProject, children: ((v = g.project) == null ? void 0 : v.name) ?? "—" }),
-              /* @__PURE__ */ n(Se, { label: r.colPriority, children: /* @__PURE__ */ n(Ne, { variant: gt((A = g.priority) == null ? void 0 : A.name), children: ((d = g.priority) == null ? void 0 : d.name) ?? "—" }) }),
-              /* @__PURE__ */ n(Se, { label: r.colAssignee, children: ((S = g.assignedTo) == null ? void 0 : S.name) ?? r.unassigned }),
-              /* @__PURE__ */ n(Se, { label: r.detailAuthor, children: (($ = g.author) == null ? void 0 : $.name) ?? "—" }),
-              /* @__PURE__ */ n(Se, { label: r.detailCreated, children: Ae(g.createdOn) }),
-              /* @__PURE__ */ n(Se, { label: r.detailUpdated, children: Ae(g.updatedOn) }),
-              /* @__PURE__ */ n(Se, { label: r.detailDue, children: Ie(g.dueDate) }),
-              /* @__PURE__ */ n(Se, { label: r.detailDone, children: g.doneRatio != null ? `${g.doneRatio}%` : "—" })
+              /* @__PURE__ */ n(Se, { label: a.colProject, children: ((y = g.project) == null ? void 0 : y.name) ?? "—" }),
+              /* @__PURE__ */ n(Se, { label: a.colPriority, children: /* @__PURE__ */ n(Ne, { variant: gt((A = g.priority) == null ? void 0 : A.name), children: ((d = g.priority) == null ? void 0 : d.name) ?? "—" }) }),
+              /* @__PURE__ */ n(Se, { label: a.colAssignee, children: ((S = g.assignedTo) == null ? void 0 : S.name) ?? a.unassigned }),
+              /* @__PURE__ */ n(Se, { label: a.detailAuthor, children: ((N = g.author) == null ? void 0 : N.name) ?? "—" }),
+              /* @__PURE__ */ n(Se, { label: a.detailCreated, children: Ae(g.createdOn) }),
+              /* @__PURE__ */ n(Se, { label: a.detailUpdated, children: Ae(g.updatedOn) }),
+              /* @__PURE__ */ n(Se, { label: a.detailDue, children: Ie(g.dueDate) }),
+              /* @__PURE__ */ n(Se, { label: a.detailDone, children: g.doneRatio != null ? `${g.doneRatio}%` : "—" })
             ] }),
             /* @__PURE__ */ c("section", { style: { ...Q.card, padding: 10 }, children: [
               /* @__PURE__ */ n("div", { className: "flex items-center gap-2", style: { marginBottom: 6 }, children: /* @__PURE__ */ c("strong", { className: "text-sm", children: [
                 "🤖 ",
-                r.askKiro
+                a.askKiro
               ] }) }),
               /* @__PURE__ */ c("div", { className: "flex gap-2", style: { flexWrap: "wrap" }, children: [
-                /* @__PURE__ */ n(H, { primary: !0, onClick: () => R("investigate"), children: r.askInvestigate }),
-                /* @__PURE__ */ n(H, { onClick: () => R("plan"), children: r.askPlan }),
-                /* @__PURE__ */ n(H, { onClick: () => R("fix"), children: r.askFix })
+                /* @__PURE__ */ n(H, { primary: !0, onClick: () => $("investigate"), children: a.askInvestigate }),
+                /* @__PURE__ */ n(H, { onClick: () => $("plan"), children: a.askPlan }),
+                /* @__PURE__ */ n(H, { onClick: () => $("fix"), children: a.askFix })
               ] }),
-              /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { fontSize: 12, marginTop: 6 }, children: r.askHint })
+              /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { fontSize: 12, marginTop: 6 }, children: a.askHint })
             ] }),
             /* @__PURE__ */ c("section", { children: [
-              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: r.detailDescription }),
-              g.description.trim() ? /* @__PURE__ */ n(Nt, { text: g.description, onOpenIssue: s }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: r.detailNoDescription })
+              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: a.detailDescription }),
+              g.description.trim() ? /* @__PURE__ */ n(Nt, { text: g.description, onOpenIssue: s }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: a.detailNoDescription })
             ] }),
             g.children.length ? /* @__PURE__ */ c("section", { children: [
-              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: r.detailChildren }),
-              /* @__PURE__ */ n("ul", { className: "text-sm", style: { margin: 0, paddingLeft: 18 }, children: g.children.map((b) => /* @__PURE__ */ c("li", { children: [
+              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: a.detailChildren }),
+              /* @__PURE__ */ n("ul", { className: "text-sm", style: { margin: 0, paddingLeft: 18 }, children: g.children.map((v) => /* @__PURE__ */ c("li", { children: [
                 "#",
-                b.id,
+                v.id,
                 " ",
-                b.subject
-              ] }, b.id)) })
+                v.subject
+              ] }, v.id)) })
             ] }) : null,
             g.relations.length ? /* @__PURE__ */ c("section", { children: [
-              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: r.detailRelations }),
-              /* @__PURE__ */ n("ul", { className: "text-sm", style: { margin: 0, paddingLeft: 18 }, children: g.relations.map((b) => /* @__PURE__ */ c("li", { children: [
-                b.type,
+              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: a.detailRelations }),
+              /* @__PURE__ */ n("ul", { className: "text-sm", style: { margin: 0, paddingLeft: 18 }, children: g.relations.map((v) => /* @__PURE__ */ c("li", { children: [
+                v.type,
                 " #",
-                b.issueId === g.id ? b.issueToId : b.issueId
-              ] }, b.id)) })
+                v.issueId === g.id ? v.issueToId : v.issueId
+              ] }, v.id)) })
             ] }) : null,
             g.attachments.length ? /* @__PURE__ */ c("section", { children: [
-              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: r.detailAttachments }),
-              /* @__PURE__ */ n("ul", { className: "text-sm", style: { margin: 0, paddingLeft: 18 }, children: g.attachments.map((b) => /* @__PURE__ */ n("li", { children: He(b.url) ? /* @__PURE__ */ n("a", { href: He(b.url), target: "_blank", rel: "noopener noreferrer", children: b.filename }) : b.filename }, b.id)) })
+              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: a.detailAttachments }),
+              /* @__PURE__ */ n("ul", { className: "text-sm", style: { margin: 0, paddingLeft: 18 }, children: g.attachments.map((v) => /* @__PURE__ */ n("li", { children: He(v.url) ? /* @__PURE__ */ n("a", { href: He(v.url), target: "_blank", rel: "noopener noreferrer", children: v.filename }) : v.filename }, v.id)) })
             ] }) : null,
             /* @__PURE__ */ n(Ln, { id: g.id, onOpenIssue: s }),
             /* @__PURE__ */ c("section", { children: [
-              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: r.detailHistory }),
-              g.journals.some((b) => b.notes || b.details.length) ? /* @__PURE__ */ n("ol", { style: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }, children: g.journals.filter((b) => b.notes || b.details.length).map((b) => {
+              /* @__PURE__ */ n("h3", { className: "text-sm", style: { fontWeight: 600, marginBottom: 4 }, children: a.detailHistory }),
+              g.journals.some((v) => v.notes || v.details.length) ? /* @__PURE__ */ n("ol", { style: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }, children: g.journals.filter((v) => v.notes || v.details.length).map((v) => {
                 var x;
                 return /* @__PURE__ */ c("li", { style: { borderLeft: "2px solid var(--border)", paddingLeft: 10 }, children: [
                   /* @__PURE__ */ c("div", { className: "text-sm text-muted", style: { fontSize: 12 }, children: [
-                    ((x = b.user) == null ? void 0 : x.name) ?? "—",
+                    ((x = v.user) == null ? void 0 : x.name) ?? "—",
                     " · ",
-                    Ae(b.createdOn)
+                    Ae(v.createdOn)
                   ] }),
-                  b.details.map((I, _) => /* @__PURE__ */ n(In, { name: I.name, from: I.oldValue, to: I.newValue }, _)),
-                  b.notes ? /* @__PURE__ */ n(Nt, { text: b.notes, onOpenIssue: s }) : null
-                ] }, b.id);
-              }) }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: r.detailNoHistory })
+                  v.details.map((I, W) => /* @__PURE__ */ n(In, { name: I.name, from: I.oldValue, to: I.newValue }, W)),
+                  v.notes ? /* @__PURE__ */ n(Nt, { text: v.notes, onOpenIssue: s }) : null
+                ] }, v.id);
+              }) }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: a.detailNoHistory })
             ] }),
-            /* @__PURE__ */ n(On, { id: g.id, userName: a == null ? void 0 : a.name })
+            /* @__PURE__ */ n(On, { id: g.id, userName: r == null ? void 0 : r.name })
           ] }) : null
         ] })
       ]
     }
   );
 }
-const jt = "redmine-board-assistant", et = "redmine-board:chat-slot";
-function Fn(e) {
-  const t = ce(), s = ge(null), a = ge(e);
-  a.current = e, oe(() => {
-    let i = !0;
-    const r = async () => {
+const Fn = (e) => {
+  const t = e == null ? void 0 : e.status;
+  return typeof t == "number" ? t : null;
+}, jt = "redmine-board-assistant", _e = "redmine-board:chat-slot";
+function Bn(e) {
+  const t = ce(), s = ge(null), r = ge(e);
+  r.current = e, se(() => {
+    let l = !0;
+    const a = async () => {
       try {
-        const h = await t.get(`${ne}/show`);
-        if (!i || !(h != null && h.seq)) return;
-        s.current === null ? s.current = h.seq : h.seq > s.current && (s.current = h.seq, a.current(h));
+        const f = await t.get(`${ne}/show`);
+        if (!l || !(f != null && f.seq)) return;
+        s.current === null ? s.current = f.seq : f.seq > s.current && (s.current = f.seq, r.current(f));
       } catch {
       }
     };
-    r();
-    const l = setInterval(r, 2e3);
+    a();
+    const i = setInterval(a, 2e3);
     return () => {
-      i = !1, clearInterval(l);
+      l = !1, clearInterval(i);
     };
   }, [t]);
 }
-function Bn({ onClose: e }) {
-  const t = ce(), s = re(), [a, i] = F(() => localStorage.getItem(et)), [r, l] = F(null);
-  return oe(() => {
-    a || t.post("/api/chat/slots", { agent: jt }).then((h) => {
-      const g = String(h.key ?? h.slot ?? h.name ?? "");
-      if (!g) throw new Error("no slot key in response");
-      localStorage.setItem(et, g), i(g);
-    }).catch((h) => l(String((h == null ? void 0 : h.message) ?? h)));
-  }, [t, a]), /* @__PURE__ */ c(
+function Mn({ onClose: e }) {
+  const t = ce(), s = re(), [r, l] = F(() => localStorage.getItem(_e)), [a, i] = F(null), [f, g] = F(null);
+  return se(() => {
+    if (!r || a === r) return;
+    let $ = !0;
+    return t.get(`/api/chat/slots/${encodeURIComponent(r)}${be({ limit: 1 })}`).then(() => $ && i(r)).catch((y) => {
+      $ && (Fn(y) === 404 || et(y) === "slot_not_found" ? (localStorage.removeItem(_e), l(null)) : i(r));
+    }), () => {
+      $ = !1;
+    };
+  }, [t, r, a]), se(() => {
+    r || t.post("/api/chat/slots", { agent: jt }).then(($) => {
+      const y = String($.key ?? $.slot ?? $.name ?? "");
+      if (!y) throw new Error("no slot key in response");
+      localStorage.setItem(_e, y), i(y), l(y);
+    }).catch(($) => g(String(($ == null ? void 0 : $.message) ?? $)));
+  }, [t, r]), /* @__PURE__ */ c(
     "div",
     {
       style: {
@@ -1247,18 +1258,18 @@ function Bn({ onClose: e }) {
             {
               type: "button",
               onClick: () => {
-                localStorage.removeItem(et), i(null);
+                localStorage.removeItem(_e), l(null);
               },
               children: s.chatNewConversation
             }
           ),
           /* @__PURE__ */ n(H, { type: "button", onClick: e, children: "✕" })
         ] }),
-        r ? /* @__PURE__ */ n(ye, { message: r }) : null,
-        /* @__PURE__ */ n("div", { style: { flex: 1, minHeight: 0 }, children: a ? /* @__PURE__ */ n(
+        f ? /* @__PURE__ */ n(ye, { message: f }) : null,
+        /* @__PURE__ */ n("div", { style: { flex: 1, minHeight: 0 }, children: r && a === r ? /* @__PURE__ */ n(
           nn,
           {
-            slotKey: a,
+            slotKey: r,
             agent: jt,
             frameless: !0,
             startAtBottom: !0,
@@ -1269,34 +1280,34 @@ function Bn({ onClose: e }) {
     }
   );
 }
-function Mn({
+function Hn({
   value: e,
   label: t,
   customFields: s,
-  onChange: a,
-  onReset: i,
-  onClose: r
+  onChange: r,
+  onReset: l,
+  onClose: a
 }) {
-  const l = re(), h = (d, S) => {
-    const $ = d + S;
-    if ($ < 0 || $ >= e.length) return;
-    const b = [...e];
-    [b[d], b[$]] = [b[$], b[d]], a(b);
-  }, g = (d) => a(e.filter((S) => S !== d)), R = (d) => a([...e, d]), v = s.map((d) => `cf:${d.id}`), A = (d, S) => {
-    const $ = S.filter((b) => !e.includes(b));
-    return $.length ? /* @__PURE__ */ c("div", { style: { marginTop: 8 }, children: [
+  const i = re(), f = (d, S) => {
+    const N = d + S;
+    if (N < 0 || N >= e.length) return;
+    const v = [...e];
+    [v[d], v[N]] = [v[N], v[d]], r(v);
+  }, g = (d) => r(e.filter((S) => S !== d)), $ = (d) => r([...e, d]), y = s.map((d) => `cf:${d.id}`), A = (d, S) => {
+    const N = S.filter((v) => !e.includes(v));
+    return N.length ? /* @__PURE__ */ c("div", { style: { marginTop: 8 }, children: [
       /* @__PURE__ */ n("div", { className: "text-sm text-muted", children: d }),
-      $.map((b) => /* @__PURE__ */ c("label", { className: "text-sm", style: { display: "flex", gap: 6, alignItems: "center", padding: "2px 0" }, children: [
-        /* @__PURE__ */ n("input", { type: "checkbox", checked: !1, onChange: () => R(b), "aria-label": `${l.columnsAdd}: ${t(b)}` }),
-        t(b)
-      ] }, b))
+      N.map((v) => /* @__PURE__ */ c("label", { className: "text-sm", style: { display: "flex", gap: 6, alignItems: "center", padding: "2px 0" }, children: [
+        /* @__PURE__ */ n("input", { type: "checkbox", checked: !1, onChange: () => $(v), "aria-label": `${i.columnsAdd}: ${t(v)}` }),
+        t(v)
+      ] }, v))
     ] }) : null;
   };
   return /* @__PURE__ */ c(
     "div",
     {
       role: "dialog",
-      "aria-label": l.columnsTitle,
+      "aria-label": i.columnsTitle,
       style: {
         ...Q.card,
         position: "absolute",
@@ -1312,79 +1323,79 @@ function Mn({
       },
       children: [
         /* @__PURE__ */ c("div", { className: "flex items-center gap-2", children: [
-          /* @__PURE__ */ n("strong", { className: "text-sm", style: { flex: 1 }, children: l.columnsTitle }),
-          /* @__PURE__ */ n(H, { type: "button", onClick: i, children: l.columnsReset }),
-          /* @__PURE__ */ n(H, { type: "button", onClick: r, "aria-label": l.columnsClose, children: "✕" })
+          /* @__PURE__ */ n("strong", { className: "text-sm", style: { flex: 1 }, children: i.columnsTitle }),
+          /* @__PURE__ */ n(H, { type: "button", onClick: l, children: i.columnsReset }),
+          /* @__PURE__ */ n(H, { type: "button", onClick: a, "aria-label": i.columnsClose, children: "✕" })
         ] }),
-        /* @__PURE__ */ n("div", { className: "text-sm text-muted", style: { marginTop: 8 }, children: l.columnsShown }),
+        /* @__PURE__ */ n("div", { className: "text-sm text-muted", style: { marginTop: 8 }, children: i.columnsShown }),
         e.map((d, S) => /* @__PURE__ */ c("div", { className: "flex items-center gap-1 text-sm", style: { padding: "2px 0" }, children: [
           /* @__PURE__ */ c("span", { style: { flex: 1 }, children: [
             t(d),
             Bt(d) ? " ⏱" : ""
           ] }),
-          /* @__PURE__ */ n(H, { type: "button", disabled: S === 0, onClick: () => h(S, -1), "aria-label": `${l.columnsUp}: ${t(d)}`, children: "↑" }),
-          /* @__PURE__ */ n(H, { type: "button", disabled: S === e.length - 1, onClick: () => h(S, 1), "aria-label": `${l.columnsDown}: ${t(d)}`, children: "↓" }),
-          /* @__PURE__ */ n(H, { type: "button", disabled: e.length <= 1, onClick: () => g(d), "aria-label": `${l.columnsRemove}: ${t(d)}`, children: "✕" })
+          /* @__PURE__ */ n(H, { type: "button", disabled: S === 0, onClick: () => f(S, -1), "aria-label": `${i.columnsUp}: ${t(d)}`, children: "↑" }),
+          /* @__PURE__ */ n(H, { type: "button", disabled: S === e.length - 1, onClick: () => f(S, 1), "aria-label": `${i.columnsDown}: ${t(d)}`, children: "↓" }),
+          /* @__PURE__ */ n(H, { type: "button", disabled: e.length <= 1, onClick: () => g(d), "aria-label": `${i.columnsRemove}: ${t(d)}`, children: "✕" })
         ] }, d)),
-        A(l.columnsBasic, Ft),
-        A(l.columnsCustom, v),
-        A(l.columnsHistory, pt)
+        A(i.columnsBasic, Ft),
+        A(i.columnsCustom, y),
+        A(i.columnsHistory, mt)
       ]
     }
   );
 }
 const We = 50;
-function Hn({
+function _n({
   expr: e,
   sort: t,
   onSort: s,
-  selectedId: a,
-  onSelect: i,
-  onVisible: r,
-  onResult: l,
-  showAuthor: h = !1,
+  selectedId: r,
+  onSelect: l,
+  onVisible: a,
+  onResult: i,
+  showAuthor: f = !1,
   onSetFilter: g,
-  columns: R,
-  onColumns: v
+  columns: $,
+  onColumns: y
 }) {
-  const A = ce(), d = re(), [S, $] = F(0), [b, x] = F(!1), [I, _] = (t || "updated_on:desc").split(":"), X = (R ?? []).some(Bt);
-  oe(() => $(0), [e, t]);
+  const A = ce(), d = re(), [S, N] = F(0), [v, x] = F(!1), [I, W] = (t || "updated_on:desc").split(":"), X = ($ ?? []).some(Bt);
+  se(() => N(0), [e, t]);
   const U = pe({
     queryKey: ["issues", e, t, S, X],
-    queryFn: ({ signal: f }) => A.get(
-      `${ne}/issues${ve({ query: e, sort: t, offset: S, limit: We, history: X ? "1" : void 0 })}`,
-      { signal: f }
+    queryFn: ({ signal: h }) => A.get(
+      `${ne}/issues${be({ query: e, sort: t, offset: S, limit: We, history: X ? "1" : void 0 })}`,
+      { signal: h }
     ),
     placeholderData: Et
-  }), N = U.data;
-  oe(() => {
-    N && (l(N), r(N.issues.map((f) => f.id)), N.direct && N.issues.length === 1 && i(N.direct));
-  }, [N]);
-  const D = ae(
-    () => mt(((N == null ? void 0 : N.issues) ?? []).map((f) => {
+  }), j = U.data;
+  se(() => {
+    j && (i(j), a(j.issues.map((h) => h.id)), j.direct && j.issues.length === 1 && l(j.direct));
+  }, [j]);
+  const T = ae(
+    () => ht(((j == null ? void 0 : j.issues) ?? []).map((h) => {
       var m;
-      return ((m = f.project) == null ? void 0 : m.name) ?? "";
+      return ((m = h.project) == null ? void 0 : m.name) ?? "";
     }).filter(Boolean)),
-    [N]
-  ), B = (f, m) => m && g ? /* @__PURE__ */ n(
+    [j]
+  ), B = (h, m) => m && g ? /* @__PURE__ */ n(
     "span",
     {
       role: "button",
       title: d.clickToSetFilter,
       onClick: (k) => {
-        k.stopPropagation(), g(f, String(m.id));
+        k.stopPropagation(), g(h, String(m.id));
       },
       style: { cursor: "pointer", textDecoration: "underline dotted" },
       children: m.name
     }
-  ) : (m == null ? void 0 : m.name) ?? null, E = (N == null ? void 0 : N.issues) ?? [], Z = ae(() => gn(E), [N]), V = new Set(E.map((f) => {
+  ) : (m == null ? void 0 : m.name) ?? null, E = (j == null ? void 0 : j.issues) ?? [], Z = ae(() => gn(E), [j]), V = new Set(E.map((h) => {
     var m;
-    return (m = f.project) == null ? void 0 : m.id;
+    return (m = h.project) == null ? void 0 : m.id;
   })).size > 1, K = ae(() => {
-    if (R) return R;
-    let f = pn.map((m) => m === "assignee" && h ? "author" : m);
-    return V && (f = [...f.slice(0, -1), "project", ...f.slice(-1)]), f;
-  }, [R, h, V]), G = {
+    if ($) return $;
+    let h = pn.map((m) => m === "assignee" && f ? "author" : m);
+    return V && (h = [...h.slice(0, -1), "project", ...h.slice(-1)]), h;
+  }, [$, f, V]), G = {
     id: d.colId,
     subject: d.colSubject,
     status: d.colStatus,
@@ -1405,32 +1416,32 @@ function Hn({
     lastCommentBy: d.colLastCommentBy,
     completedOn: d.colCompletedOn,
     assigneeChanges: d.colAssigneeChanges
-  }, y = (f) => {
+  }, b = (h) => {
     var m;
-    if (at(f)) {
-      const k = Number(f.slice(3));
+    if (it(h)) {
+      const k = Number(h.slice(3));
       return ((m = Z.find((L) => L.id === k)) == null ? void 0 : m.name) ?? `#${k}`;
     }
-    return G[f] ?? f;
-  }, T = { id: 60, status: 120, priority: 100, assignee: 140, author: 140, due: 100, updated: 150 }, o = (f) => {
-    const m = hn[f];
+    return G[h] ?? h;
+  }, R = { id: 60, status: 120, priority: 100, assignee: 140, author: 140, due: 100, updated: 150 }, o = (h) => {
+    const m = hn[h];
     return /* @__PURE__ */ c(
       "th",
       {
-        style: { textAlign: "left", padding: "6px 8px", width: T[f], cursor: m ? "pointer" : void 0, whiteSpace: "nowrap" },
-        "aria-sort": m && I === m ? _ === "asc" ? "ascending" : "descending" : void 0,
-        onClick: () => m && s(`${m}:${I === m && _ === "desc" ? "asc" : "desc"}`),
+        style: { textAlign: "left", padding: "6px 8px", width: R[h], cursor: m ? "pointer" : void 0, whiteSpace: "nowrap" },
+        "aria-sort": m && I === m ? W === "asc" ? "ascending" : "descending" : void 0,
+        onClick: () => m && s(`${m}:${I === m && W === "desc" ? "asc" : "desc"}`),
         children: [
-          y(f),
-          m && I === m ? _ === "asc" ? " ▲" : " ▼" : ""
+          b(h),
+          m && I === m ? W === "asc" ? " ▲" : " ▼" : ""
         ]
       },
-      f
+      h
     );
-  }, u = (f, m) => {
+  }, u = (h, m) => {
     var C, O, q, J, Y, ee, le, de;
-    const k = (z, w, M) => /* @__PURE__ */ n("td", { style: { padding: "6px 8px", ...w }, ...M, children: z }, f), L = { ...Q.muted, whiteSpace: "nowrap" }, p = m.history, P = (z) => k(p === void 0 ? "…" : p === null ? "—" : z(p) ?? "—", L);
-    switch (f) {
+    const k = (z, w, M) => /* @__PURE__ */ n("td", { style: { padding: "6px 8px", ...w }, ...M, children: z }, h), L = { ...Q.muted, whiteSpace: "nowrap" }, p = m.history, P = (z) => k(p === void 0 ? "…" : p === null ? "—" : z(p) ?? "—", L);
+    switch (h) {
       case "id":
         return k(`#${m.id}`, Q.muted);
       case "subject":
@@ -1478,7 +1489,7 @@ function Hn({
         return k(Ae(m.updatedOn), L);
       case "project":
         return k(
-          m.project ? D.get(m.project.name) ?? m.project.name : "",
+          m.project ? T.get(m.project.name) ?? m.project.name : "",
           { ...L, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis" },
           { title: (J = m.project) == null ? void 0 : J.name }
         );
@@ -1500,25 +1511,25 @@ function Hn({
       case "assigneeChanges":
         return P((z) => z.assigneeChanges);
       default:
-        if (at(f)) {
-          const z = Number(f.slice(3));
+        if (it(h)) {
+          const z = Number(h.slice(3));
           return k(((de = (le = m.customFields) == null ? void 0 : le.find((w) => w.id === z)) == null ? void 0 : de.value) || "—", L);
         }
         return k("");
     }
   };
-  return U.error ? /* @__PURE__ */ n(ye, { message: be(U.error, d.errorFor, d.errorGeneric) }) : N ? N.issues.length ? /* @__PURE__ */ c(Ce, { children: [
+  return U.error ? /* @__PURE__ */ n(ye, { message: ve(U.error, d.errorFor, d.errorGeneric) }) : j ? j.issues.length ? /* @__PURE__ */ c(Ce, { children: [
     /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { margin: "0 0 6px", position: "relative" }, children: [
       /* @__PURE__ */ c("p", { className: "text-sm", style: { margin: 0, fontWeight: 600, flex: 1 }, children: [
-        d.totalCount(N.total),
-        N.total > N.issues.length ? /* @__PURE__ */ c("span", { className: "text-muted", style: { fontWeight: 400 }, children: [
+        d.totalCount(j.total),
+        j.total > j.issues.length ? /* @__PURE__ */ c("span", { className: "text-muted", style: { fontWeight: 400 }, children: [
           " ",
           "(",
-          d.pageInfo(N.offset + 1, N.offset + N.issues.length, N.total),
+          d.pageInfo(j.offset + 1, j.offset + j.issues.length, j.total),
           ")"
         ] }) : null,
         U.isFetching && X ? /* @__PURE__ */ n("span", { className: "text-muted", style: { fontWeight: 400 }, children: " …" }) : null,
-        I === "relevance" && N.ranked === !1 ? /* @__PURE__ */ c("span", { className: "text-muted", style: { fontWeight: 400 }, children: [
+        I === "relevance" && j.ranked === !1 ? /* @__PURE__ */ c("span", { className: "text-muted", style: { fontWeight: 400 }, children: [
           " · ",
           d.sortRelevanceNoKeyword
         ] }) : null
@@ -1534,15 +1545,15 @@ function Hn({
           children: d.sortRelevance
         }
       ),
-      /* @__PURE__ */ n(H, { type: "button", primary: b, onClick: () => x((f) => !f), "aria-expanded": b, children: d.columnsBtn }),
-      b ? /* @__PURE__ */ n(
-        Mn,
+      /* @__PURE__ */ n(H, { type: "button", primary: v, onClick: () => x((h) => !h), "aria-expanded": v, children: d.columnsBtn }),
+      v ? /* @__PURE__ */ n(
+        Hn,
         {
           value: K,
-          label: y,
+          label: b,
           customFields: Z,
-          onChange: v,
-          onReset: () => v(void 0),
+          onChange: y,
+          onReset: () => y(void 0),
           onClose: () => x(!1)
         }
       ) : null
@@ -1550,96 +1561,96 @@ function Hn({
     /* @__PURE__ */ c("div", { style: { ...Q.card, overflow: "auto" }, children: [
       /* @__PURE__ */ c("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13 }, children: [
         /* @__PURE__ */ n("thead", { style: { borderBottom: "1px solid var(--border)" }, children: /* @__PURE__ */ n("tr", { children: K.map(o) }) }),
-        /* @__PURE__ */ n("tbody", { children: N.issues.map((f) => /* @__PURE__ */ n(
+        /* @__PURE__ */ n("tbody", { children: j.issues.map((h) => /* @__PURE__ */ n(
           "tr",
           {
             tabIndex: 0,
-            onClick: () => i(f.id),
-            onKeyDown: (m) => (m.key === "Enter" || m.key === " ") && (m.preventDefault(), i(f.id)),
-            "aria-selected": a === f.id,
+            onClick: () => l(h.id),
+            onKeyDown: (m) => (m.key === "Enter" || m.key === " ") && (m.preventDefault(), l(h.id)),
+            "aria-selected": r === h.id,
             style: {
               borderBottom: "1px solid var(--border)",
               cursor: "pointer",
-              background: a === f.id ? "var(--bg-hover)" : void 0
+              background: r === h.id ? "var(--bg-hover)" : void 0
             },
-            children: K.map((m) => u(m, f))
+            children: K.map((m) => u(m, h))
           },
-          f.id
+          h.id
         )) })
       ] }),
       /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { padding: 8, justifyContent: "flex-end" }, children: [
-        /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: d.pageInfo(N.offset + 1, N.offset + N.issues.length, N.total) }),
-        /* @__PURE__ */ n(H, { disabled: S === 0 || U.isFetching, onClick: () => $(Math.max(0, S - We)), children: d.prev }),
+        /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: d.pageInfo(j.offset + 1, j.offset + j.issues.length, j.total) }),
+        /* @__PURE__ */ n(H, { disabled: S === 0 || U.isFetching, onClick: () => N(Math.max(0, S - We)), children: d.prev }),
         /* @__PURE__ */ n(
           H,
           {
-            disabled: S + We >= N.total || U.isFetching,
-            onClick: () => $(S + We),
+            disabled: S + We >= j.total || U.isFetching,
+            onClick: () => N(S + We),
             children: d.next
           }
         )
       ] })
     ] })
-  ] }) : /* @__PURE__ */ n(Ge, { icon: "🔍", title: d.noIssues }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: d.loading });
+  ] }) : /* @__PURE__ */ n(Je, { icon: "🔍", title: d.noIssues }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: d.loading });
 }
 function Wn(e) {
   if (!e.dueDate || e.status.isClosed) return !1;
   const t = /* @__PURE__ */ new Date(), s = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   return e.dueDate < s;
 }
-const tt = 30, Dt = 100;
-function _n({
+const nt = 30, Dt = 100;
+function Kn({
   expr: e,
   sort: t,
   selectedId: s,
-  onSelect: a,
-  onAddToken: i,
-  onVisible: r,
-  onResult: l,
-  meta: h,
+  onSelect: r,
+  onAddToken: l,
+  onVisible: a,
+  onResult: i,
+  meta: f,
   stageMap: g
 }) {
   var de, z;
-  const R = ce(), v = sn(), A = Be(), d = re(), [S, $] = F(Dn), [b, x] = F(tt), [I, _] = F(null), [X, U] = F(null), [N, D] = F(null), [B, E] = F(null), [Z, V] = F(!1), K = (w) => {
-    $(w), Tn(w);
+  const $ = ce(), y = sn(), A = Be(), d = re(), [S, N] = F(Dn), [v, x] = F(nt), [I, W] = F(null), [X, U] = F(null), [j, T] = F(null), [B, E] = F(null), [Z, V] = F(!1), K = (w) => {
+    N(w), Tn(w);
   };
-  oe(() => x(tt), [e, S]);
+  se(() => x(nt), [e, S]);
   const G = pe({
-    queryKey: ["board", e, t, S, b, g],
-    queryFn: ({ signal: w }) => R.get(`${ne}/board${ve({ query: e, perColumn: b, sort: t, axis: S })}`, { signal: w })
+    queryKey: ["board", e, t, S, v, g],
+    queryFn: ({ signal: w }) => $.get(`${ne}/board${be({ query: e, perColumn: v, sort: t, axis: S })}`, { signal: w })
   });
-  oe(() => {
-    G.data && (l(G.data), r(G.data.columns.flatMap((w) => w.issues.map((M) => M.id))));
+  se(() => {
+    G.data && (i(G.data), a(G.data.columns.flatMap((w) => w.issues.map((M) => M.id))));
   }, [G.data]);
-  const y = ae(() => new Map(((h == null ? void 0 : h.statuses) ?? []).map((w) => [w.id, w.name])), [h]), T = ae(
+  const b = ae(() => new Map(((f == null ? void 0 : f.statuses) ?? []).map((w) => [w.id, w.name])), [f]), R = ae(
     () => {
       var w;
-      return mt((((w = G.data) == null ? void 0 : w.columns) ?? []).flatMap((M) => M.issues.map((te) => {
+      return ht((((w = G.data) == null ? void 0 : w.columns) ?? []).flatMap((M) => M.issues.map((te) => {
         var ie;
         return ((ie = te.project) == null ? void 0 : ie.name) ?? "";
       })).filter(Boolean));
     },
     [G.data]
   ), o = (w) => {
-    v(w, { type: "success" }), D(null);
+    y(w, { type: "success" }), T(null);
   }, u = (w) => {
     A.invalidateQueries({ queryKey: ["board"] }), A.invalidateQueries({ queryKey: ["issues"] }), A.invalidateQueries({ queryKey: ["tabCount"] }), A.invalidateQueries({ queryKey: ["version"] }), A.invalidateQueries({ queryKey: ["issue", w] });
-  }, f = (w) => D(be(w, d.errorFor, d.errorGeneric)), m = Pe({
-    mutationFn: (w) => R.post(`${ne}/issue/status`, w),
-    onSuccess: (w, M) => o(d.moved(M.id, y.get(M.statusId) ?? "")),
-    onError: f,
+  }, h = (w) => T(ve(w, d.errorFor, d.errorGeneric)), m = Pe({
+    mutationFn: (w) => $.post(`${ne}/issue/status`, w),
+    onSuccess: (w, M) => o(d.moved(M.id, b.get(M.statusId) ?? "")),
+    onError: h,
     onSettled: (w, M, te) => u(te.id)
   }), k = Pe({
-    mutationFn: (w) => R.post(`${ne}/issue/assignee`, { id: w.id, assigneeId: w.assigneeId }),
+    mutationFn: (w) => $.post(`${ne}/issue/assignee`, { id: w.id, assigneeId: w.assigneeId }),
     onSuccess: (w, M) => o(d.reassigned(M.id, M.name)),
-    onError: f,
+    onError: h,
     onSettled: (w, M, te) => u(te.id)
   }), L = (w) => {
-    E(null), _({ it: w, allowed: S === "assignee" ? /* @__PURE__ */ new Set() : null }), S !== "assignee" && R.get(`${ne}/issue${ve({ id: w.id })}`).then(
-      (M) => _(
+    E(null), W({ it: w, allowed: S === "assignee" ? /* @__PURE__ */ new Set() : null }), S !== "assignee" && $.get(`${ne}/issue${be({ id: w.id })}`).then(
+      (M) => W(
         (te) => te && te.it.id === w.id ? { ...te, allowed: new Set((M.allowedStatuses ?? []).map((ie) => ie.id)) } : te
       )
-    ).catch(() => _((M) => M && M.it.id === w.id ? { ...M, allowed: /* @__PURE__ */ new Set() } : M));
+    ).catch(() => W((M) => M && M.it.id === w.id ? { ...M, allowed: /* @__PURE__ */ new Set() } : M));
   }, p = (w) => I != null && I.allowed ? (w.statusIds ?? []).filter((M) => M !== I.it.status.id && I.allowed.has(M)) : [], P = (w) => {
     var M;
     return !!I && (S === "assignee" ? (w.assigneeId ?? null) === (((M = I.it.assignedTo) == null ? void 0 : M.id) ?? null) : (w.statusIds ?? []).includes(I.it.status.id));
@@ -1655,19 +1666,19 @@ function _n({
   }, q = (w, M, te) => {
     w.stopPropagation();
     const ie = Cn(M, te, w.altKey);
-    ie && i(ie);
+    ie && l(ie);
   }, J = {
     todo: d.stageTodo,
     doing: d.stageDoing,
     review: d.stageReview,
     done: d.stageDone
-  }, Y = (w) => S === "stage" ? J[w.key] ?? w.key : w.assigneeId == null ? d.unassigned : w.assigneeId === (h == null ? void 0 : h.user.id) ? d.assigneeColumnMe(w.name ?? "") : w.name ?? "";
-  if (G.error) return /* @__PURE__ */ n(ye, { message: be(G.error, d.errorFor, d.errorGeneric) });
-  const ee = ((de = G.data) == null ? void 0 : de.columns) ?? [], le = b < Dt && ee.some((w) => w.issues.length < w.total);
+  }, Y = (w) => S === "stage" ? J[w.key] ?? w.key : w.assigneeId == null ? d.unassigned : w.assigneeId === (f == null ? void 0 : f.user.id) ? d.assigneeColumnMe(w.name ?? "") : w.name ?? "";
+  if (G.error) return /* @__PURE__ */ n(ye, { message: ve(G.error, d.errorFor, d.errorGeneric) });
+  const ee = ((de = G.data) == null ? void 0 : de.columns) ?? [], le = v < Dt && ee.some((w) => w.issues.length < w.total);
   return /* @__PURE__ */ c("div", { children: [
     /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { marginBottom: 8, flexWrap: "wrap" }, children: [
       /* @__PURE__ */ n(
-        rt,
+        at,
         {
           segments: [
             { key: "stage", label: d.axisStage },
@@ -1680,7 +1691,7 @@ function _n({
       ),
       /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: S === "stage" ? d.axisStageHint : d.axisAssigneeHint })
     ] }),
-    N ? /* @__PURE__ */ n(ye, { message: N, onDismiss: () => D(null) }) : null,
+    j ? /* @__PURE__ */ n(ye, { message: j, onDismiss: () => T(null) }) : null,
     (z = G.data) != null && z.truncated ? /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px" }, children: d.boardTruncated(G.data.totalIssues ?? 0) }) : null,
     B ? /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { ...Q.card, padding: 8, marginBottom: 8, flexWrap: "wrap" }, children: [
       /* @__PURE__ */ n("span", { className: "text-sm", children: d.pickStatus(B.issueId) }),
@@ -1690,7 +1701,7 @@ function _n({
           onClick: () => {
             m.mutate({ id: B.issueId, statusId: w }), E(null);
           },
-          children: y.get(w) ?? w
+          children: b.get(w) ?? w
         },
         w
       )),
@@ -1703,12 +1714,12 @@ function _n({
         "section",
         {
           "aria-label": Y(w),
-          onDragOver: (se) => {
-            M && (se.preventDefault(), U(w.key));
+          onDragOver: (oe) => {
+            M && (oe.preventDefault(), U(w.key));
           },
-          onDragLeave: () => U((se) => se === w.key ? null : se),
-          onDrop: (se) => {
-            se.preventDefault(), U(null), O(w), _(null);
+          onDragLeave: () => U((oe) => oe === w.key ? null : oe),
+          onDrop: (oe) => {
+            oe.preventDefault(), U(null), O(w), W(null);
           },
           style: {
             ...Q.card,
@@ -1729,7 +1740,7 @@ function _n({
               {
                 className: "flex items-center gap-2",
                 style: { padding: "8px 10px", borderBottom: "1px solid var(--border)" },
-                title: S === "stage" && ((we = w.statusIds) != null && we.length) ? w.statusIds.map((se) => y.get(se) ?? se).join(" / ") : void 0,
+                title: S === "stage" && ((we = w.statusIds) != null && we.length) ? w.statusIds.map((oe) => b.get(oe) ?? oe).join(" / ") : void 0,
                 children: [
                   /* @__PURE__ */ n("strong", { className: "text-sm", style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: Y(w) }),
                   /* @__PURE__ */ n("span", { className: "text-sm text-muted", style: { marginLeft: "auto" }, children: d.columnCount(w.issues.length, w.total) })
@@ -1738,21 +1749,21 @@ function _n({
             ),
             ie ? /* @__PURE__ */ n("div", { style: { padding: 8 }, children: /* @__PURE__ */ n(H, { onClick: () => V(!0), style: { fontSize: 12 }, children: d.showDone }) }) : /* @__PURE__ */ c("div", { style: { overflowY: "auto", padding: 8, display: "flex", flexDirection: "column", gap: 8 }, children: [
               S === "stage" && w.key === "done" ? /* @__PURE__ */ n(H, { onClick: () => V(!1), style: { fontSize: 12 }, children: d.hideDone }) : null,
-              w.issues.map((se) => /* @__PURE__ */ n(
-                Kn,
+              w.issues.map((oe) => /* @__PURE__ */ n(
+                qn,
                 {
-                  it: se,
+                  it: oe,
                   axis: S,
-                  selected: s === se.id,
-                  projectName: se.project ? T.get(se.project.name) ?? se.project.name : "",
-                  onSelect: a,
+                  selected: s === oe.id,
+                  projectName: oe.project ? R.get(oe.project.name) ?? oe.project.name : "",
+                  onSelect: r,
                   onDragStart: L,
                   onDragEnd: () => {
-                    _(null), U(null);
+                    W(null), U(null);
                   },
                   clickFilter: q
                 },
-                se.id
+                oe.id
               )),
               !((xe = w.statusIds) != null && xe.length) && S === "stage" ? /* @__PURE__ */ n("p", { className: "text-muted", style: { fontSize: 12, margin: 0 }, children: d.stageNoStatus }) : null
             ] })
@@ -1761,32 +1772,32 @@ function _n({
         w.key
       );
     }) }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: d.noIssues }) : /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: d.loading }),
-    le ? /* @__PURE__ */ n(H, { onClick: () => x((w) => Math.min(Dt, w + tt)), style: { fontSize: 12 }, children: d.loadMoreAll }) : null
+    le ? /* @__PURE__ */ n(H, { onClick: () => x((w) => Math.min(Dt, w + nt)), style: { fontSize: 12 }, children: d.loadMoreAll }) : null
   ] });
 }
-function Kn({
+function qn({
   it: e,
   axis: t,
   selected: s,
-  projectName: a,
-  onSelect: i,
-  onDragStart: r,
-  onDragEnd: l,
-  clickFilter: h
+  projectName: r,
+  onSelect: l,
+  onDragStart: a,
+  onDragEnd: i,
+  clickFilter: f
 }) {
-  var v, A, d, S;
-  const g = re(), R = Rn(e);
+  var y, A, d, S;
+  const g = re(), $ = Rn(e);
   return /* @__PURE__ */ c(
     "article",
     {
       draggable: !0,
       tabIndex: 0,
-      onDragStart: ($) => {
-        $.dataTransfer.effectAllowed = "move", $.dataTransfer.setData("text/plain", String(e.id)), r(e);
+      onDragStart: (N) => {
+        N.dataTransfer.effectAllowed = "move", N.dataTransfer.setData("text/plain", String(e.id)), a(e);
       },
-      onDragEnd: l,
-      onClick: () => i(e.id),
-      onKeyDown: ($) => ($.key === "Enter" || $.key === " ") && ($.preventDefault(), i(e.id)),
+      onDragEnd: i,
+      onClick: () => l(e.id),
+      onKeyDown: (N) => (N.key === "Enter" || N.key === " ") && (N.preventDefault(), l(e.id)),
       "aria-selected": s,
       style: {
         ...Q.card,
@@ -1806,18 +1817,18 @@ function Kn({
             {
               role: "button",
               title: g.clickToFilter,
-              onClick: ($) => {
-                var b;
-                return h($, "tracker", (b = e.tracker) == null ? void 0 : b.name);
+              onClick: (N) => {
+                var v;
+                return f(N, "tracker", (v = e.tracker) == null ? void 0 : v.name);
               },
               style: { ...Q.muted, fontSize: 12, cursor: "pointer" },
               children: e.tracker.name
             }
           ) : null,
-          /* @__PURE__ */ n("span", { style: { marginLeft: "auto" }, onClick: ($) => {
-            var b;
-            return h($, "priority", (b = e.priority) == null ? void 0 : b.name);
-          }, children: /* @__PURE__ */ n(Ne, { variant: gt((v = e.priority) == null ? void 0 : v.name), children: ((A = e.priority) == null ? void 0 : A.name) ?? "—" }) })
+          /* @__PURE__ */ n("span", { style: { marginLeft: "auto" }, onClick: (N) => {
+            var v;
+            return f(N, "priority", (v = e.priority) == null ? void 0 : v.name);
+          }, children: /* @__PURE__ */ n(Ne, { variant: gt((y = e.priority) == null ? void 0 : y.name), children: ((A = e.priority) == null ? void 0 : A.name) ?? "—" }) })
         ] }),
         /* @__PURE__ */ n("div", { style: { lineHeight: 1.4 }, children: e.subject }),
         /* @__PURE__ */ c("div", { style: { ...Q.muted, fontSize: 12, marginTop: 4, display: "flex", flexWrap: "wrap", gap: "2px 8px" }, children: [
@@ -1826,9 +1837,9 @@ function Kn({
             {
               role: "button",
               title: g.clickToFilter,
-              onClick: ($) => {
-                var b;
-                return h($, "assignee", (b = e.assignedTo) == null ? void 0 : b.name);
+              onClick: (N) => {
+                var v;
+                return f(N, "assignee", (v = e.assignedTo) == null ? void 0 : v.name);
               },
               style: { cursor: "pointer" },
               children: [
@@ -1844,34 +1855,34 @@ function Kn({
             "✍ ",
             e.author.name
           ] }) : null,
-          e.dueDate ? /* @__PURE__ */ c("span", { style: R ? { color: "var(--err, #d33)" } : void 0, title: g.colDue, children: [
+          e.dueDate ? /* @__PURE__ */ c("span", { style: $ ? { color: "var(--err, #d33)" } : void 0, title: g.colDue, children: [
             "📅 ",
             Ie(e.dueDate)
           ] }) : null,
-          a ? /* @__PURE__ */ c("span", { title: (S = e.project) == null ? void 0 : S.name, children: [
+          r ? /* @__PURE__ */ c("span", { title: (S = e.project) == null ? void 0 : S.name, children: [
             "· ",
-            a
+            r
           ] }) : null
         ] })
       ]
     }
   );
 }
-const ct = "redmine-board:wbs", Le = 28, ue = { subject: 340, assignee: 110, start: 64, due: 64, done: 64 }, qn = 200, zn = 900, dt = (e) => Math.round(Math.min(zn, Math.max(qn, e))), Fe = 864e5, Un = 30, nt = ["overdue", "behind", "ontrack", "planned", "done"], st = {
+const dt = "redmine-board:wbs", Le = 28, ue = { subject: 340, assignee: 110, start: 64, due: 64, done: 64 }, zn = 200, Un = 900, ut = (e) => Math.round(Math.min(Un, Math.max(zn, e))), Fe = 864e5, Vn = 30, st = ["overdue", "behind", "ontrack", "planned", "done"], ot = {
   overdue: "#dc2626",
   behind: "#f59e0b",
   ontrack: "#16a34a",
   planned: "#60a5fa",
   done: "#9ca3af"
 };
-function Vn() {
+function Gn() {
   const e = { group: "project", scale: "fit", subjectWidth: ue.subject, barLabels: !0 };
   try {
-    const t = JSON.parse(localStorage.getItem(ct) || "{}");
+    const t = JSON.parse(localStorage.getItem(dt) || "{}");
     return {
       group: t.group || e.group,
       scale: t.scale || e.scale,
-      subjectWidth: typeof t.subjectWidth == "number" ? dt(t.subjectWidth) : e.subjectWidth,
+      subjectWidth: typeof t.subjectWidth == "number" ? ut(t.subjectWidth) : e.subjectWidth,
       barLabels: typeof t.barLabels == "boolean" ? t.barLabels : e.barLabels
     };
   } catch {
@@ -1879,31 +1890,31 @@ function Vn() {
   }
 }
 let Oe = null;
-function ot(e, t = !1) {
+function rt(e, t = !1) {
   return Oe = Oe ?? document.createElement("canvas").getContext("2d"), Oe ? (Oe.font = `${t ? 600 : 400} 13px ${getComputedStyle(document.body).fontFamily || "sans-serif"}`, Oe.measureText(e).width) : e.length * 13;
 }
-const _e = (e) => Math.floor(Date.UTC(+e.slice(0, 4), +e.slice(5, 7) - 1, +e.slice(8, 10)) / Fe);
+const Ke = (e) => Math.floor(Date.UTC(+e.slice(0, 4), +e.slice(5, 7) - 1, +e.slice(8, 10)) / Fe);
 function De(e, t) {
   if (!e) return "—";
-  const [s, a, i] = e.split("-");
-  return `${s === t ? "" : `${s.slice(2)}/`}${+a}/${+i}`;
+  const [s, r, l] = e.split("-");
+  return `${s === t ? "" : `${s.slice(2)}/`}${+r}/${+l}`;
 }
-function Gn({
+function Jn({
   expr: e,
   selectedId: t,
   onSelect: s,
-  onVisible: a,
-  onResult: i
+  onVisible: r,
+  onResult: l
 }) {
-  const r = ce(), l = re(), [{ group: h, scale: g, subjectWidth: R, barLabels: v }, A] = F(Vn), [d, S] = F(/* @__PURE__ */ new Set()), $ = (p) => A((P) => {
+  const a = ce(), i = re(), [{ group: f, scale: g, subjectWidth: $, barLabels: y }, A] = F(Gn), [d, S] = F(/* @__PURE__ */ new Set()), N = (p) => A((P) => {
     const C = { ...P, ...p };
-    return localStorage.setItem(ct, JSON.stringify(C)), C;
-  }), b = pe({
-    queryKey: ["wbs", e, h],
-    queryFn: ({ signal: p }) => r.get(`${ne}/wbs${ve({ query: e, group: h })}`, { signal: p }),
+    return localStorage.setItem(dt, JSON.stringify(C)), C;
+  }), v = pe({
+    queryKey: ["wbs", e, f],
+    queryFn: ({ signal: p }) => a.get(`${ne}/wbs${be({ query: e, group: f })}`, { signal: p }),
     placeholderData: Et
-  }), x = b.data, I = ((x == null ? void 0 : x.today) ?? "").slice(0, 4), _ = ae(
-    () => mt(((x == null ? void 0 : x.groups) ?? []).flatMap((p) => p.projectName ? [p.projectName] : [])),
+  }), x = v.data, I = ((x == null ? void 0 : x.today) ?? "").slice(0, 4), W = ae(
+    () => ht(((x == null ? void 0 : x.groups) ?? []).flatMap((p) => p.projectName ? [p.projectName] : [])),
     [x]
   ), X = ae(() => {
     const p = [], P = (C, O) => {
@@ -1911,27 +1922,27 @@ function Gn({
       p.push({ kind: "issue", key: q, depth: O, node: C, hasKids: C.children.length > 0 }), d.has(q) || C.children.forEach((J) => P(J, O + 1));
     };
     for (const C of (x == null ? void 0 : x.groups) ?? []) {
-      if (h === "none") {
+      if (f === "none") {
         C.children.forEach((J) => P(J, 0));
         continue;
       }
-      const O = C.name ?? l.wbsUnset, q = C.projectName && (h === "category" || h === "version") ? `${O} · ${_.get(C.projectName) ?? C.projectName}` : O;
+      const O = C.name ?? i.wbsUnset, q = C.projectName && (f === "category" || f === "version") ? `${O} · ${W.get(C.projectName) ?? C.projectName}` : O;
       p.push({ kind: "group", key: C.key, depth: 0, label: q, rollup: C.rollup, hasKids: C.children.length > 0 }), d.has(C.key) || C.children.forEach((J) => P(J, 1));
     }
     return p;
-  }, [x, d, h, _, l.wbsUnset]);
-  oe(() => {
-    x && (i(x), a(X.flatMap((p) => p.kind === "issue" ? [p.node.id] : [])));
+  }, [x, d, f, W, i.wbsUnset]);
+  se(() => {
+    x && (l(x), r(X.flatMap((p) => p.kind === "issue" ? [p.node.id] : [])));
   }, [x, X]);
-  const U = ge(null), [N, D] = F(1280);
-  oe(() => {
+  const U = ge(null), [j, T] = F(1280);
+  se(() => {
     const p = U.current;
     if (!p) return;
-    const P = new ResizeObserver(() => D(p.clientWidth));
-    return P.observe(p), D(p.clientWidth), () => P.disconnect();
+    const P = new ResizeObserver(() => T(p.clientWidth));
+    return P.observe(p), T(p.clientWidth), () => P.disconnect();
   }, [x]);
-  const B = R + ue.assignee + ue.start + ue.due + ue.done, E = ae(() => {
-    const p = x == null ? void 0 : x.range, P = x != null && x.today ? _e(x.today) : Math.floor(Date.now() / Fe), C = Math.min(p != null && p.start ? _e(p.start) : P, P) - 3, O = Math.max(p != null && p.end ? _e(p.end) : P, P + Un) + 7, q = Math.max(14, O - C), J = Math.max(240, N - B - 2), Y = g === "week" ? 18 : g === "month" ? 4 : Math.min(18, Math.max(0.6, J / q)), ee = [], le = new Date(C * Fe);
+  const B = $ + ue.assignee + ue.start + ue.due + ue.done, E = ae(() => {
+    const p = x == null ? void 0 : x.range, P = x != null && x.today ? Ke(x.today) : Math.floor(Date.now() / Fe), C = Math.min(p != null && p.start ? Ke(p.start) : P, P) - 3, O = Math.max(p != null && p.end ? Ke(p.end) : P, P + Vn) + 7, q = Math.max(14, O - C), J = Math.max(240, j - B - 2), Y = g === "week" ? 18 : g === "month" ? 4 : Math.min(18, Math.max(0.6, J / q)), ee = [], le = new Date(C * Fe);
     for (let z = new Date(Date.UTC(le.getUTCFullYear(), le.getUTCMonth(), 1)); ; z.setUTCMonth(z.getUTCMonth() + 1)) {
       const w = Math.floor(z.getTime() / Fe);
       if (w > C + q) break;
@@ -1941,24 +1952,24 @@ function Gn({
     if (Y >= 8)
       for (let z = C; z <= C + q; z++) new Date(z * Fe).getUTCDay() === 1 && de.push((z - C) * Y);
     return { start: C, px: Y, width: Math.ceil(q * Y), today: (P - C) * Y, months: ee, weeks: de };
-  }, [x, g, N, B]), Z = (p) => {
-    const P = nt.filter((C) => {
+  }, [x, g, j, B]), Z = (p) => {
+    const P = st.filter((C) => {
       var O;
       return (O = p.healthCounts) == null ? void 0 : O[C];
-    }).map((C) => `${l.wbsHealth[C]} ${p.healthCounts[C]}`);
-    return P.length ? l.inParens(l.listJoin(P)) : "";
+    }).map((C) => `${i.wbsHealth[C]} ${p.healthCounts[C]}`);
+    return P.length ? i.inParens(i.listJoin(P)) : "";
   }, V = ae(() => {
     var P;
     const p = { done: 0, planned: 0, ontrack: 0, behind: 0, overdue: 0 };
-    for (const C of (x == null ? void 0 : x.groups) ?? []) for (const O of nt) p[O] += ((P = C.rollup.healthCounts) == null ? void 0 : P[O]) ?? 0;
+    for (const C of (x == null ? void 0 : x.groups) ?? []) for (const O of st) p[O] += ((P = C.rollup.healthCounts) == null ? void 0 : P[O]) ?? 0;
     return p;
   }, [x]), K = (p) => S((P) => {
     const C = new Set(P);
     return C.has(p) ? C.delete(p) : C.add(p), C;
   }), G = () => S(new Set(X.filter((p) => p.hasKids).map((p) => p.key)));
-  if (b.error) return /* @__PURE__ */ n(ye, { message: be(b.error, l.errorFor, l.errorGeneric) });
-  if (!x) return /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: l.loading });
-  const y = B, T = (p) => (_e(p) - E.start) * E.px, o = (p, P) => ({
+  if (v.error) return /* @__PURE__ */ n(ye, { message: ve(v.error, i.errorFor, i.errorGeneric) });
+  if (!x) return /* @__PURE__ */ n("p", { className: "text-sm text-muted", children: i.loading });
+  const b = B, R = (p) => (Ke(p) - E.start) * E.px, o = (p, P) => ({
     width: p,
     flex: `0 0 ${p}px`,
     overflow: "hidden",
@@ -1967,13 +1978,13 @@ function Gn({
     padding: "0 6px",
     ...P
   }), u = (p, P, C, O) => {
-    const q = st[O.health];
+    const q = ot[O.health];
     if (!p && !P) return null;
     if (!p || !P || p > P) {
-      const le = T(P || p);
+      const le = R(P || p);
       return /* @__PURE__ */ n("div", { style: { position: "absolute", left: le - 5, top: Le / 2 - 5, width: 10, height: 10, transform: "rotate(45deg)", background: q } });
     }
-    const J = T(p), Y = Math.max(E.px, T(P) - J + E.px), ee = O.summary ? 8 : 14;
+    const J = R(p), Y = Math.max(E.px, R(P) - J + E.px), ee = O.summary ? 8 : 14;
     return /* @__PURE__ */ c(
       "div",
       {
@@ -1997,77 +2008,77 @@ function Gn({
         ]
       }
     );
-  }, f = /* @__PURE__ */ c("div", { style: { position: "absolute", inset: 0, pointerEvents: "none" }, children: [
+  }, h = /* @__PURE__ */ c("div", { style: { position: "absolute", inset: 0, pointerEvents: "none" }, children: [
     E.weeks.map((p) => /* @__PURE__ */ n("div", { style: { position: "absolute", left: p, top: 0, bottom: 0, borderLeft: "1px dotted var(--border)" } }, `w${p}`)),
     E.months.map((p) => /* @__PURE__ */ n("div", { style: { position: "absolute", left: p.x, top: 0, bottom: 0, borderLeft: "1px solid var(--border)" } }, `m${p.x}`)),
     /* @__PURE__ */ n("div", { style: { position: "absolute", left: E.today, top: 0, bottom: 0, borderLeft: "2px solid var(--err, #d33)", opacity: 0.6 } })
-  ] }), m = { position: "sticky", left: 0, zIndex: 1, background: "var(--card)", display: "flex", alignItems: "center", width: y, flex: `0 0 ${y}px`, borderRight: "1px solid var(--border)" }, k = (p) => {
+  ] }), m = { position: "sticky", left: 0, zIndex: 1, background: "var(--card)", display: "flex", alignItems: "center", width: b, flex: `0 0 ${b}px`, borderRight: "1px solid var(--border)" }, k = (p) => {
     p.preventDefault(), p.stopPropagation();
-    const P = p.clientX, C = R, O = p.currentTarget;
+    const P = p.clientX, C = $, O = p.currentTarget;
     O.setPointerCapture(p.pointerId);
-    const q = (Y) => A((ee) => ({ ...ee, subjectWidth: dt(C + Y.clientX - P) })), J = () => {
-      O.removeEventListener("pointermove", q), O.removeEventListener("pointerup", J), A((Y) => (localStorage.setItem(ct, JSON.stringify(Y)), Y));
+    const q = (Y) => A((ee) => ({ ...ee, subjectWidth: ut(C + Y.clientX - P) })), J = () => {
+      O.removeEventListener("pointermove", q), O.removeEventListener("pointerup", J), A((Y) => (localStorage.setItem(dt, JSON.stringify(Y)), Y));
     };
     O.addEventListener("pointermove", q), O.addEventListener("pointerup", J);
   }, L = () => {
     let p = 0;
     for (const P of X) {
-      const C = P.kind === "group" ? P.label : `#${P.node.id} ${P.node.subject}`, O = P.kind === "group" ? P.rollup : P.node.rollup, q = O ? ot(l.wbsCount(O.closed, O.leaves)) * 0.85 + 8 : 0;
-      p = Math.max(p, 6 + P.depth * 16 + 18 + ot(C, P.kind === "group") + q + 16);
+      const C = P.kind === "group" ? P.label : `#${P.node.id} ${P.node.subject}`, O = P.kind === "group" ? P.rollup : P.node.rollup, q = O ? rt(i.wbsCount(O.closed, O.leaves)) * 0.85 + 8 : 0;
+      p = Math.max(p, 6 + P.depth * 16 + 18 + rt(C, P.kind === "group") + q + 16);
     }
-    $({ subjectWidth: dt(p || ue.subject) });
+    N({ subjectWidth: ut(p || ue.subject) });
   };
   return /* @__PURE__ */ c("div", { children: [
     /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { marginBottom: 8, flexWrap: "wrap" }, children: [
-      /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: l.wbsGroupLabel }),
+      /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: i.wbsGroupLabel }),
       /* @__PURE__ */ n(
-        rt,
+        at,
         {
           segments: [
-            { key: "project", label: l.wbsGroupProject },
-            { key: "category", label: l.wbsGroupCategory },
-            { key: "version", label: l.wbsGroupVersion },
-            { key: "assignee", label: l.wbsGroupAssignee },
-            { key: "none", label: l.wbsGroupNone }
+            { key: "project", label: i.wbsGroupProject },
+            { key: "category", label: i.wbsGroupCategory },
+            { key: "version", label: i.wbsGroupVersion },
+            { key: "assignee", label: i.wbsGroupAssignee },
+            { key: "none", label: i.wbsGroupNone }
           ],
-          value: h,
+          value: f,
           onChange: (p) => {
-            S(/* @__PURE__ */ new Set()), $({ group: p });
+            S(/* @__PURE__ */ new Set()), N({ group: p });
           },
-          ariaLabel: l.wbsGroupLabel
+          ariaLabel: i.wbsGroupLabel
         }
       ),
-      /* @__PURE__ */ n("span", { className: "text-sm text-muted", style: { marginLeft: 8 }, children: l.wbsScaleLabel }),
+      /* @__PURE__ */ n("span", { className: "text-sm text-muted", style: { marginLeft: 8 }, children: i.wbsScaleLabel }),
       /* @__PURE__ */ n(
-        rt,
+        at,
         {
           segments: [
-            { key: "fit", label: l.wbsScaleFit },
-            { key: "month", label: l.wbsScaleMonth },
-            { key: "week", label: l.wbsScaleWeek }
+            { key: "fit", label: i.wbsScaleFit },
+            { key: "month", label: i.wbsScaleMonth },
+            { key: "week", label: i.wbsScaleWeek }
           ],
           value: g,
-          onChange: (p) => $({ scale: p }),
-          ariaLabel: l.wbsScaleLabel
+          onChange: (p) => N({ scale: p }),
+          ariaLabel: i.wbsScaleLabel
         }
       ),
-      /* @__PURE__ */ n(H, { primary: v, "aria-pressed": v, onClick: () => $({ barLabels: !v }), title: l.wbsBarLabelsHint, children: l.wbsBarLabels }),
-      /* @__PURE__ */ n(H, { onClick: () => S(/* @__PURE__ */ new Set()), children: l.wbsExpandAll }),
-      /* @__PURE__ */ n(H, { onClick: G, children: l.wbsCollapseAll }),
-      /* @__PURE__ */ n("span", { className: "text-sm", style: { fontWeight: 600 }, children: l.wbsSummary(x.total, x.nodes) }),
-      b.isFetching ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: "…" }) : null
+      /* @__PURE__ */ n(H, { primary: y, "aria-pressed": y, onClick: () => N({ barLabels: !y }), title: i.wbsBarLabelsHint, children: i.wbsBarLabels }),
+      /* @__PURE__ */ n(H, { onClick: () => S(/* @__PURE__ */ new Set()), children: i.wbsExpandAll }),
+      /* @__PURE__ */ n(H, { onClick: G, children: i.wbsCollapseAll }),
+      /* @__PURE__ */ n("span", { className: "text-sm", style: { fontWeight: 600 }, children: i.wbsSummary(x.total, x.nodes) }),
+      v.isFetching ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: "…" }) : null
     ] }),
-    /* @__PURE__ */ c("div", { role: "list", "aria-label": l.wbsLegend, className: "flex items-center gap-2", style: { flexWrap: "wrap", margin: "0 0 6px", fontSize: 12 }, children: [
-      /* @__PURE__ */ n("span", { className: "text-muted", children: l.wbsLegend }),
-      nt.map((p) => /* @__PURE__ */ c(
+    /* @__PURE__ */ c("div", { role: "list", "aria-label": i.wbsLegend, className: "flex items-center gap-2", style: { flexWrap: "wrap", margin: "0 0 6px", fontSize: 12 }, children: [
+      /* @__PURE__ */ n("span", { className: "text-muted", children: i.wbsLegend }),
+      st.map((p) => /* @__PURE__ */ c(
         "span",
         {
           role: "listitem",
-          title: l.wbsHealthRule[p],
+          title: i.wbsHealthRule[p],
           style: { display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 8px", border: "1px solid var(--border)", borderRadius: 12 },
           children: [
-            /* @__PURE__ */ n("span", { style: { width: 10, height: 10, borderRadius: "50%", background: st[p] } }),
-            /* @__PURE__ */ n("span", { children: l.wbsHealth[p] }),
+            /* @__PURE__ */ n("span", { style: { width: 10, height: 10, borderRadius: "50%", background: ot[p] } }),
+            /* @__PURE__ */ n("span", { children: i.wbsHealth[p] }),
             /* @__PURE__ */ n("span", { className: "text-muted", children: V[p] })
           ]
         },
@@ -2075,48 +2086,48 @@ function Gn({
       )),
       /* @__PURE__ */ c("span", { className: "text-muted", style: { display: "inline-flex", alignItems: "center", gap: 5 }, children: [
         /* @__PURE__ */ n("span", { style: { width: 2, height: 12, background: "var(--fg, #222)", opacity: 0.55 } }),
-        l.wbsExpectedMark
+        i.wbsExpectedMark
       ] })
     ] }),
-    /* @__PURE__ */ n("p", { className: "text-muted", style: { margin: "0 0 6px", fontSize: 11 }, children: l.wbsHealthNote }),
-    /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px", fontSize: 12 }, children: l.wbsHint }),
-    x.truncated ? /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px" }, children: l.wbsTruncated(x.total) }) : null,
-    X.length ? /* @__PURE__ */ n("div", { ref: U, style: { ...Q.card, overflow: "auto", maxHeight: "calc(100vh - 280px)", fontSize: 13 }, children: /* @__PURE__ */ c("div", { style: { width: y + E.width, position: "relative" }, children: [
+    /* @__PURE__ */ n("p", { className: "text-muted", style: { margin: "0 0 6px", fontSize: 11 }, children: i.wbsHealthNote }),
+    /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px", fontSize: 12 }, children: i.wbsHint }),
+    x.truncated ? /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px" }, children: i.wbsTruncated(x.total) }) : null,
+    X.length ? /* @__PURE__ */ n("div", { ref: U, style: { ...Q.card, overflow: "auto", maxHeight: "calc(100vh - 280px)", fontSize: 13 }, children: /* @__PURE__ */ c("div", { style: { width: b + E.width, position: "relative" }, children: [
       /* @__PURE__ */ c("div", { style: { display: "flex", position: "sticky", top: 0, zIndex: 2, background: "var(--card)", borderBottom: "1px solid var(--border)", height: Le }, children: [
         /* @__PURE__ */ c("div", { style: { ...m, zIndex: 3, fontWeight: 600 }, className: "text-sm", children: [
-          /* @__PURE__ */ c("div", { style: o(R, { position: "relative", overflow: "visible" }), children: [
-            l.wbsColSubject,
+          /* @__PURE__ */ c("div", { style: o($, { position: "relative", overflow: "visible" }), children: [
+            i.wbsColSubject,
             /* @__PURE__ */ n(
               "div",
               {
                 role: "separator",
                 "aria-orientation": "vertical",
-                "aria-label": l.wbsResizeSubject,
-                title: l.wbsResizeSubject,
+                "aria-label": i.wbsResizeSubject,
+                title: i.wbsResizeSubject,
                 onPointerDown: k,
                 onDoubleClick: L,
                 style: { position: "absolute", top: -6, bottom: -6, right: -4, width: 8, cursor: "col-resize", zIndex: 4, borderRight: "2px solid var(--border)" }
               }
             )
           ] }),
-          /* @__PURE__ */ n("div", { style: o(ue.assignee), children: l.wbsColAssignee }),
-          /* @__PURE__ */ n("div", { style: o(ue.start), children: l.wbsColStart }),
-          /* @__PURE__ */ n("div", { style: o(ue.due), children: l.wbsColDue }),
-          /* @__PURE__ */ n("div", { style: o(ue.done, { textAlign: "right" }), children: l.wbsColDone })
+          /* @__PURE__ */ n("div", { style: o(ue.assignee), children: i.wbsColAssignee }),
+          /* @__PURE__ */ n("div", { style: o(ue.start), children: i.wbsColStart }),
+          /* @__PURE__ */ n("div", { style: o(ue.due), children: i.wbsColDue }),
+          /* @__PURE__ */ n("div", { style: o(ue.done, { textAlign: "right" }), children: i.wbsColDone })
         ] }),
         /* @__PURE__ */ c("div", { style: { position: "relative", width: E.width, flex: `0 0 ${E.width}px` }, children: [
           E.months.map((p) => /* @__PURE__ */ n("span", { className: "text-muted", style: { position: "absolute", left: p.x + 3, top: 6, fontSize: 11, whiteSpace: "nowrap" }, children: p.label }, p.x)),
-          /* @__PURE__ */ n("span", { style: { position: "absolute", left: E.today + 3, top: 15, fontSize: 10, color: "var(--err, #d33)" }, children: l.wbsToday })
+          /* @__PURE__ */ n("span", { style: { position: "absolute", left: E.today + 3, top: 15, fontSize: 10, color: "var(--err, #d33)" }, children: i.wbsToday })
         ] })
       ] }),
       X.map((p) => {
         var M;
         const P = p.kind === "group", C = p.kind === "issue" ? p.node : null, O = P ? p.rollup : C.rollup, q = O ? O.start : C.startDate, J = O ? O.due : C.dueDate, Y = O ? O.doneRatio : C.status.isClosed ? 100 : C.doneRatio ?? 0, ee = O ? O.health : C.health, le = O ? O.expectedRatio : C.expectedRatio, de = !!(J && x.today && J < x.today && ee !== "done"), z = C != null && C.id === t, w = P ? `${p.label}
-${De(q, I)} – ${De(J, I)} · ${Y}% · ${l.wbsCount(O.closed, O.leaves)}
-${l.wbsHealth[ee]}${Z(O)}` : `#${C.id} ${C.subject}
+${De(q, I)} – ${De(J, I)} · ${Y}% · ${i.wbsCount(O.closed, O.leaves)}
+${i.wbsHealth[ee]}${Z(O)}` : `#${C.id} ${C.subject}
 ${De(q, I)} – ${De(J, I)} · ${Y}% · ${C.status.name}
-${l.wbsHealth[ee]}${le != null && ee !== "done" && ee !== "planned" ? ` · ${l.wbsExpected(le)}` : ""}${C.matched ? "" : `
-${l.wbsContext}`}`;
+${i.wbsHealth[ee]}${le != null && ee !== "done" && ee !== "planned" ? ` · ${i.wbsExpected(le)}` : ""}${C.matched ? "" : `
+${i.wbsContext}`}`;
         return /* @__PURE__ */ c(
           "div",
           {
@@ -2132,7 +2143,7 @@ ${l.wbsContext}`}`;
             },
             children: [
               /* @__PURE__ */ c("div", { style: { ...m, background: z ? "var(--bg-hover)" : "var(--card)", opacity: C && !C.matched ? 0.55 : 1 }, children: [
-                /* @__PURE__ */ c("div", { style: o(R, { paddingLeft: 6 + p.depth * 16, display: "flex", alignItems: "center", gap: 4 }), children: [
+                /* @__PURE__ */ c("div", { style: o($, { paddingLeft: 6 + p.depth * 16, display: "flex", alignItems: "center", gap: 4 }), children: [
                   /* @__PURE__ */ n(
                     "span",
                     {
@@ -2148,8 +2159,8 @@ ${l.wbsContext}`}`;
                   /* @__PURE__ */ n(
                     "span",
                     {
-                      "aria-label": l.wbsHealth[ee],
-                      style: { width: 8, height: 8, flex: "0 0 8px", borderRadius: "50%", background: st[ee] }
+                      "aria-label": i.wbsHealth[ee],
+                      style: { width: 8, height: 8, flex: "0 0 8px", borderRadius: "50%", background: ot[ee] }
                     }
                   ),
                   /* @__PURE__ */ n("span", { style: { overflow: "hidden", textOverflow: "ellipsis" }, children: P ? p.label : /* @__PURE__ */ c(Ce, { children: [
@@ -2160,21 +2171,21 @@ ${l.wbsContext}`}`;
                     ] }),
                     C.subject
                   ] }) }),
-                  O ? /* @__PURE__ */ n("span", { className: "text-muted", style: { fontSize: 11, fontWeight: 400, flex: "0 0 auto" }, children: l.wbsCount(O.closed, O.leaves) }) : null
+                  O ? /* @__PURE__ */ n("span", { className: "text-muted", style: { fontSize: 11, fontWeight: 400, flex: "0 0 auto" }, children: i.wbsCount(O.closed, O.leaves) }) : null
                 ] }),
                 /* @__PURE__ */ n("div", { style: o(ue.assignee, { fontWeight: 400 }), className: "text-muted", children: C ? ((M = C.assignedTo) == null ? void 0 : M.name) ?? "—" : "" }),
                 /* @__PURE__ */ n("div", { style: o(ue.start, { fontWeight: 400 }), children: De(q, I) }),
-                /* @__PURE__ */ n("div", { style: o(ue.due, { fontWeight: 400, color: de ? "var(--err, #d33)" : void 0 }), title: de ? l.wbsOverdue : void 0, children: De(J, I) }),
+                /* @__PURE__ */ n("div", { style: o(ue.due, { fontWeight: 400, color: de ? "var(--err, #d33)" : void 0 }), title: de ? i.wbsOverdue : void 0, children: De(J, I) }),
                 /* @__PURE__ */ c("div", { style: o(ue.done, { textAlign: "right", fontWeight: 400 }), children: [
                   Y,
                   "%"
                 ] })
               ] }),
               /* @__PURE__ */ c("div", { style: { position: "relative", width: E.width, flex: `0 0 ${E.width}px`, overflow: "hidden", opacity: C && !C.matched ? 0.55 : 1 }, children: [
-                f,
+                h,
                 u(q, J, Y, { summary: !!O, health: ee, expected: le }),
-                v && C && (q || J) ? (() => {
-                  const te = !!(q && J && q <= J), ie = te ? T(q) : T(J || q) - 6, we = te ? T(J) + E.px : T(J || q) + 6, xe = ot(C.subject) * 11 / 13, se = we + 4 + xe <= E.width || ie - 4 - xe < 0;
+                y && C && (q || J) ? (() => {
+                  const te = !!(q && J && q <= J), ie = te ? R(q) : R(J || q) - 6, we = te ? R(J) + E.px : R(J || q) + 6, xe = rt(C.subject) * 11 / 13, oe = we + 4 + xe <= E.width || ie - 4 - xe < 0;
                   return /* @__PURE__ */ n(
                     "span",
                     {
@@ -2187,7 +2198,7 @@ ${l.wbsContext}`}`;
                         fontWeight: 400,
                         whiteSpace: "nowrap",
                         pointerEvents: "none",
-                        ...se ? { left: we + 4 } : { right: E.width - ie + 4 }
+                        ...oe ? { left: we + 4 } : { right: E.width - ie + 4 }
                       },
                       children: C.subject
                     }
@@ -2199,11 +2210,11 @@ ${l.wbsContext}`}`;
           p.key
         );
       })
-    ] }) }) : /* @__PURE__ */ n(Ge, { icon: "🗂", title: l.noIssues })
+    ] }) }) : /* @__PURE__ */ n(Je, { icon: "🗂", title: i.noIssues })
   ] });
 }
-function Jn({ value: e, onChange: t }) {
-  const s = re(), a = [
+function Qn({ value: e, onChange: t }) {
+  const s = re(), r = [
     { key: "board", icon: "▦", label: s.tabBoard, desc: s.tabBoardDesc },
     { key: "list", icon: "☰", label: s.tabList, desc: s.tabListDesc },
     { key: "wbs", icon: "▤", label: s.tabWbs, desc: s.tabWbsDesc }
@@ -2214,15 +2225,15 @@ function Jn({ value: e, onChange: t }) {
       role: "tablist",
       "aria-label": s.viewTabsLabel,
       style: { display: "flex", gap: 4, borderBottom: "1px solid var(--border)", margin: "0 0 12px", flexWrap: "wrap" },
-      children: a.map((i) => {
-        const r = e === i.key;
+      children: r.map((l) => {
+        const a = e === l.key;
         return /* @__PURE__ */ c(
           "button",
           {
             type: "button",
             role: "tab",
-            "aria-selected": r,
-            onClick: () => t(i.key),
+            "aria-selected": a,
+            onClick: () => t(l.key),
             style: {
               display: "flex",
               alignItems: "flex-start",
@@ -2231,69 +2242,69 @@ function Jn({ value: e, onChange: t }) {
               padding: "8px 14px 7px",
               marginBottom: -1,
               cursor: "pointer",
-              background: r ? "var(--card)" : "transparent",
+              background: a ? "var(--card)" : "transparent",
               border: "1px solid",
-              borderColor: r ? "var(--border)" : "transparent",
-              borderBottom: r ? "3px solid var(--accent, #3b82f6)" : "3px solid transparent",
+              borderColor: a ? "var(--border)" : "transparent",
+              borderBottom: a ? "3px solid var(--accent, #3b82f6)" : "3px solid transparent",
               borderRadius: "6px 6px 0 0",
               color: "inherit",
               maxWidth: 300
             },
             children: [
-              /* @__PURE__ */ n("span", { "aria-hidden": !0, style: { fontSize: 18, lineHeight: "20px", opacity: r ? 1 : 0.6 }, children: i.icon }),
+              /* @__PURE__ */ n("span", { "aria-hidden": !0, style: { fontSize: 18, lineHeight: "20px", opacity: a ? 1 : 0.6 }, children: l.icon }),
               /* @__PURE__ */ c("span", { children: [
-                /* @__PURE__ */ n("span", { style: { display: "block", fontSize: 14, fontWeight: r ? 700 : 500 }, children: i.label }),
-                /* @__PURE__ */ n("span", { className: "text-muted", style: { display: "block", fontSize: 11, lineHeight: 1.35 }, children: i.desc })
+                /* @__PURE__ */ n("span", { style: { display: "block", fontSize: 14, fontWeight: a ? 700 : 500 }, children: l.label }),
+                /* @__PURE__ */ n("span", { className: "text-muted", style: { display: "block", fontSize: 11, lineHeight: 1.35 }, children: l.desc })
               ] })
             ]
           },
-          i.key
+          l.key
         );
       })
     }
   );
 }
-const Ut = ["updated", "created", "due", "start", "closed"], Tt = ["due", "start"], Rt = ["today", "yesterday", "this-week", "last-week", "this-month", "last-month", "this-year", "past7", "past30"], ut = ["next7", "next30", "next-week", "next-month"], Vt = /* @__PURE__ */ new Set(["today", "yesterday", "this-week", "last-week", "this-month", "last-month", "this-year"]), At = (e) => String(e).padStart(2, "0"), ke = (e) => `${e.getFullYear()}-${At(e.getMonth() + 1)}-${At(e.getDate())}`, Ke = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t);
+const Ut = ["updated", "created", "due", "start", "closed"], Tt = ["due", "start"], Rt = ["today", "yesterday", "this-week", "last-week", "this-month", "last-month", "this-year", "past7", "past30"], pt = ["next7", "next30", "next-week", "next-month"], Vt = /* @__PURE__ */ new Set(["today", "yesterday", "this-week", "last-week", "this-month", "last-month", "this-year"]), At = (e) => String(e).padStart(2, "0"), ke = (e) => `${e.getFullYear()}-${At(e.getMonth() + 1)}-${At(e.getDate())}`, qe = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t);
 function Gt(e, t = /* @__PURE__ */ new Date()) {
-  if (e === "next7") return [ke(t), ke(Ke(t, 7))];
-  if (e === "next30") return [ke(t), ke(Ke(t, 30))];
+  if (e === "next7") return [ke(t), ke(qe(t, 7))];
+  if (e === "next30") return [ke(t), ke(qe(t, 30))];
   if (e === "next-week") {
-    const s = Ke(t, 7 - (t.getDay() + 6) % 7);
-    return [ke(s), ke(Ke(s, 6))];
+    const s = qe(t, 7 - (t.getDay() + 6) % 7);
+    return [ke(s), ke(qe(s, 6))];
   }
   if (e === "next-month") {
-    const s = new Date(t.getFullYear(), t.getMonth() + 1, 1), a = new Date(t.getFullYear(), t.getMonth() + 2, 0);
-    return [ke(s), ke(a)];
+    const s = new Date(t.getFullYear(), t.getMonth() + 1, 1), r = new Date(t.getFullYear(), t.getMonth() + 2, 0);
+    return [ke(s), ke(r)];
   }
   return null;
 }
-function Qn(e) {
+function Yn(e) {
   const t = e.toLowerCase();
   if (Vt.has(t)) return { preset: t, from: "", to: "" };
   if (t === "<7d") return { preset: "past7", from: "", to: "" };
   if (t === "<30d") return { preset: "past30", from: "", to: "" };
   const s = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/.exec(t);
   if (s) {
-    for (const i of ut) {
-      const r = Gt(i);
-      if (r && r[0] === s[1] && r[1] === s[2]) return { preset: i, from: s[1], to: s[2] };
+    for (const l of pt) {
+      const a = Gt(l);
+      if (a && a[0] === s[1] && a[1] === s[2]) return { preset: l, from: s[1], to: s[2] };
     }
     return { preset: "custom", from: s[1], to: s[2] };
   }
-  let a = /^>=(\d{4}-\d{2}-\d{2})$/.exec(t);
-  return a ? { preset: "custom", from: a[1], to: "" } : (a = /^<=(\d{4}-\d{2}-\d{2})$/.exec(t), a ? { preset: "custom", from: "", to: a[1] } : (a = /^=?(\d{4}-\d{2}-\d{2})$/.exec(t), a ? { preset: "custom", from: a[1], to: a[1] } : { preset: "raw", from: "", to: "" }));
+  let r = /^>=(\d{4}-\d{2}-\d{2})$/.exec(t);
+  return r ? { preset: "custom", from: r[1], to: "" } : (r = /^<=(\d{4}-\d{2}-\d{2})$/.exec(t), r ? { preset: "custom", from: "", to: r[1] } : (r = /^=?(\d{4}-\d{2}-\d{2})$/.exec(t), r ? { preset: "custom", from: r[1], to: r[1] } : { preset: "raw", from: "", to: "" }));
 }
-function qe(e, t, s) {
+function ze(e, t, s) {
   if (!e) return null;
   if (Vt.has(e)) return e;
   if (e === "past7") return "<7d";
   if (e === "past30") return "<30d";
-  const a = Gt(e);
-  return a ? `${a[0]}..${a[1]}` : e === "custom" ? t && s ? t <= s ? `${t}..${s}` : `${s}..${t}` : t ? `>=${t}` : s ? `<=${s}` : null : null;
+  const r = Gt(e);
+  return r ? `${r[0]}..${r[1]}` : e === "custom" ? t && s ? t <= s ? `${t}..${s}` : `${s}..${t}` : t ? `>=${t}` : s ? `<=${s}` : null : null;
 }
 function Jt(e) {
   for (const t of fe(e)) {
-    if (Wt.has(t)) continue;
+    if (_t.has(t)) continue;
     const s = /^([a-z]+):(.+)$/.exec(t);
     if (s && Ut.includes(s[1]))
       return { field: s[1], value: s[2].replace(/^"|"$/g, ""), token: t };
@@ -2301,32 +2312,32 @@ function Jt(e) {
   return null;
 }
 const It = { fontSize: 13, padding: "4px 6px", maxWidth: 200 }, Pt = { fontSize: 13, padding: "3px 6px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--bg, transparent)", color: "inherit" };
-function Yn({ expr: e, setExpr: t }) {
-  const s = re(), a = Jt(e), [i, r] = F((a == null ? void 0 : a.field) ?? "updated");
-  oe(() => {
-    a && r(a.field);
-  }, [a == null ? void 0 : a.field]);
-  const l = a ? Qn(a.value) : { preset: "", from: "", to: "" }, [h, g] = F(l.preset === "custom");
-  oe(() => g(l.preset === "custom"), [a == null ? void 0 : a.value]);
-  const [R, v] = F(l.from), [A, d] = F(l.to);
-  oe(() => {
-    v(l.from), d(l.to);
-  }, [a == null ? void 0 : a.value]);
+function Xn({ expr: e, setExpr: t }) {
+  const s = re(), r = Jt(e), [l, a] = F((r == null ? void 0 : r.field) ?? "updated");
+  se(() => {
+    r && a(r.field);
+  }, [r == null ? void 0 : r.field]);
+  const i = r ? Yn(r.value) : { preset: "", from: "", to: "" }, [f, g] = F(i.preset === "custom");
+  se(() => g(i.preset === "custom"), [r == null ? void 0 : r.value]);
+  const [$, y] = F(i.from), [A, d] = F(i.to);
+  se(() => {
+    y(i.from), d(i.to);
+  }, [r == null ? void 0 : r.value]);
   const S = (x, I) => {
-    const _ = a ? fe(e).filter((X) => X !== a.token).join(" ") : e;
-    t(I ? Xe(_, `${x}:${Ye(I)}`) : _);
-  }, $ = Tt.includes(i) ? [...Rt, ...ut] : Rt, b = h ? "custom" : l.preset;
+    const W = r ? fe(e).filter((X) => X !== r.token).join(" ") : e;
+    t(I ? Ze(W, `${x}:${Xe(I)}`) : W);
+  }, N = Tt.includes(l) ? [...Rt, ...pt] : Rt, v = f ? "custom" : i.preset;
   return /* @__PURE__ */ c("span", { className: "flex items-center gap-2", role: "group", "aria-label": s.dateFilter, style: { flexWrap: "wrap" }, children: [
     /* @__PURE__ */ n(
       "select",
       {
         "aria-label": s.dateFilterField,
-        value: i,
+        value: l,
         onChange: (x) => {
           const I = x.target.value;
-          if (r(I), !a) return;
-          const _ = ut.includes(l.preset) && !Tt.includes(I) ? null : a.value;
-          S(I, _);
+          if (a(I), !r) return;
+          const W = pt.includes(i.preset) && !Tt.includes(I) ? null : r.value;
+          S(I, W);
         },
         style: It,
         children: Ut.map((x) => /* @__PURE__ */ n("option", { value: x, children: s.dateFields[x] }, x))
@@ -2336,35 +2347,35 @@ function Yn({ expr: e, setExpr: t }) {
       "select",
       {
         "aria-label": s.dateFilterRange,
-        value: b,
+        value: v,
         onChange: (x) => {
           const I = x.target.value;
           if (I === "custom") {
             g(!0);
-            const _ = qe("custom", R, A);
-            _ && S(i, _);
+            const W = ze("custom", $, A);
+            W && S(l, W);
             return;
           }
-          g(!1), S(i, qe(I, "", ""));
+          g(!1), S(l, ze(I, "", ""));
         },
         style: It,
         children: [
           /* @__PURE__ */ n("option", { value: "", children: s.dateAny }),
-          b === "raw" && a ? /* @__PURE__ */ n("option", { value: "raw", children: a.value }) : null,
-          $.map((x) => /* @__PURE__ */ n("option", { value: x, children: s.datePresets[x] }, x)),
+          v === "raw" && r ? /* @__PURE__ */ n("option", { value: "raw", children: r.value }) : null,
+          N.map((x) => /* @__PURE__ */ n("option", { value: x, children: s.datePresets[x] }, x)),
           /* @__PURE__ */ n("option", { value: "custom", children: s.dateCustom })
         ]
       }
     ),
-    h ? /* @__PURE__ */ c(Ce, { children: [
+    f ? /* @__PURE__ */ c(Ce, { children: [
       /* @__PURE__ */ n(
         "input",
         {
           type: "date",
           "aria-label": s.dateFrom,
-          value: R,
+          value: $,
           onChange: (x) => {
-            v(x.target.value), S(i, qe("custom", x.target.value, A));
+            y(x.target.value), S(l, ze("custom", x.target.value, A));
           },
           style: Pt
         }
@@ -2377,7 +2388,7 @@ function Yn({ expr: e, setExpr: t }) {
           "aria-label": s.dateTo,
           value: A,
           onChange: (x) => {
-            d(x.target.value), S(i, qe("custom", R, x.target.value));
+            d(x.target.value), S(l, ze("custom", $, x.target.value));
           },
           style: Pt
         }
@@ -2385,7 +2396,7 @@ function Yn({ expr: e, setExpr: t }) {
     ] }) : null
   ] });
 }
-const Qt = "redmine-board:recent-projects", Xn = 5, Zn = 50;
+const Qt = "redmine-board:recent-projects", Zn = 5, es = 50;
 function Yt() {
   try {
     const e = JSON.parse(localStorage.getItem(Qt) || "[]");
@@ -2394,86 +2405,86 @@ function Yt() {
     return [];
   }
 }
-function es(e) {
+function ts(e) {
   try {
-    const t = [e, ...Yt().filter((s) => s !== e)].slice(0, Xn);
+    const t = [e, ...Yt().filter((s) => s !== e)].slice(0, Zn);
     localStorage.setItem(Qt, JSON.stringify(t));
   } catch {
   }
 }
-function ts(e, t) {
+function ns(e, t) {
   if (!t) return e;
   const s = new Set(t.split("_"));
-  return e.split("_").filter((i) => !s.has(i)).join("_") || e;
+  return e.split("_").filter((l) => !s.has(l)).join("_") || e;
 }
-function ns({
+function ss({
   projects: e,
   myIds: t,
   value: s,
-  onChange: a,
-  includeSubprojects: i,
-  onIncludeSubprojects: r
+  onChange: r,
+  includeSubprojects: l,
+  onIncludeSubprojects: a
 }) {
-  const l = re(), [h, g] = F(!1), [R, v] = F(""), [A, d] = F(0), [S, $] = F(/* @__PURE__ */ new Set()), b = ge(null), x = ge(null), I = ge(null), _ = ge(!1), [X, U] = F(360), N = ae(() => {
-    const y = new Map(e.map((k) => [k.id, k])), T = /* @__PURE__ */ new Map();
+  const i = re(), [f, g] = F(!1), [$, y] = F(""), [A, d] = F(0), [S, N] = F(/* @__PURE__ */ new Set()), v = ge(null), x = ge(null), I = ge(null), W = ge(!1), [X, U] = F(360), j = ae(() => {
+    const b = new Map(e.map((k) => [k.id, k])), R = /* @__PURE__ */ new Map();
     for (const k of e) {
-      const L = k.parentId != null && y.has(k.parentId) ? k.parentId : null;
-      T.set(L, [...T.get(L) ?? [], k]);
+      const L = k.parentId != null && b.has(k.parentId) ? k.parentId : null;
+      R.set(L, [...R.get(L) ?? [], k]);
     }
-    const o = (k) => k.parentId != null ? y.get(k.parentId) : void 0, u = (k) => {
+    const o = (k) => k.parentId != null ? b.get(k.parentId) : void 0, u = (k) => {
       var L;
-      return ts(k.name, (L = o(k)) == null ? void 0 : L.name);
-    }, f = (k) => {
+      return ns(k.name, (L = o(k)) == null ? void 0 : L.name);
+    }, h = (k) => {
       const L = [];
       for (let p = k; p; p = o(p)) L.unshift(u(p));
       return L.join(" › ");
     }, m = /* @__PURE__ */ new Set();
     for (const k of t)
-      for (let L = y.get(k); L && !m.has(L.id); L = o(L)) m.add(L.id);
-    return { byId: y, children: T, label: u, pathOf: f, visible: m };
-  }, [e, t]), D = s ? e.find((y) => y.identifier === s || String(y.id) === s) : void 0, B = ae(() => {
-    const y = [{ kind: "all" }], T = R.trim().toLowerCase();
-    if (T) {
-      const u = e.filter((f) => f.name.toLowerCase().includes(T) || f.identifier.toLowerCase().includes(T)).sort((f, m) => +!t.has(f.id) - +!t.has(m.id)).slice(0, Zn);
-      u.length || y.push({ kind: "header", label: l.projectNoMatch });
-      for (const f of u)
-        y.push({
+      for (let L = b.get(k); L && !m.has(L.id); L = o(L)) m.add(L.id);
+    return { byId: b, children: R, label: u, pathOf: h, visible: m };
+  }, [e, t]), T = s ? e.find((b) => b.identifier === s || String(b.id) === s) : void 0, B = ae(() => {
+    const b = [{ kind: "all" }], R = $.trim().toLowerCase();
+    if (R) {
+      const u = e.filter((h) => h.name.toLowerCase().includes(R) || h.identifier.toLowerCase().includes(R)).sort((h, m) => +!t.has(h.id) - +!t.has(m.id)).slice(0, es);
+      u.length || b.push({ kind: "header", label: i.projectNoMatch });
+      for (const h of u)
+        b.push({
           kind: "project",
-          p: f,
+          p: h,
           depth: 0,
-          label: N.label(f),
-          path: N.pathOf(f),
+          label: j.label(h),
+          path: j.pathOf(h),
           hasChildren: !1,
           collapsed: !1,
-          member: t.has(f.id)
+          member: t.has(h.id)
         });
-      return y;
+      return b;
     }
-    const o = Yt().map((u) => e.find((f) => f.identifier === u)).filter((u) => !!u);
+    const o = Yt().map((u) => e.find((h) => h.identifier === u)).filter((u) => !!u);
     if (o.length) {
-      y.push({ kind: "header", label: l.projectRecent });
+      b.push({ kind: "header", label: i.projectRecent });
       for (const u of o)
-        y.push({
+        b.push({
           kind: "project",
           p: u,
           depth: 0,
-          label: N.pathOf(u),
+          label: j.pathOf(u),
           hasChildren: !1,
           collapsed: !1,
           member: t.has(u.id)
         });
     }
-    if (N.visible.size) {
-      y.push({ kind: "header", label: l.projectMine });
-      const u = (f, m) => {
-        for (const k of N.children.get(f) ?? []) {
-          if (!N.visible.has(k.id)) continue;
-          const L = (N.children.get(k.id) ?? []).filter((P) => N.visible.has(P.id)), p = S.has(k.id);
-          y.push({
+    if (j.visible.size) {
+      b.push({ kind: "header", label: i.projectMine });
+      const u = (h, m) => {
+        for (const k of j.children.get(h) ?? []) {
+          if (!j.visible.has(k.id)) continue;
+          const L = (j.children.get(k.id) ?? []).filter((P) => j.visible.has(P.id)), p = S.has(k.id);
+          b.push({
             kind: "project",
             p: k,
             depth: m,
-            label: N.label(k),
+            label: j.label(k),
             hasChildren: L.length > 0,
             collapsed: p,
             member: t.has(k.id)
@@ -2482,20 +2493,20 @@ function ns({
       };
       u(null, 0);
     }
-    return y.push({ kind: "header", label: l.projectSearchHint }), y;
-  }, [R, e, t, N, S, l, h]), E = B.map((y, T) => y.kind === "header" ? -1 : T).filter((y) => y >= 0);
-  oe(() => {
-    if (!h) return;
-    v(""), d(0), setTimeout(() => {
+    return b.push({ kind: "header", label: i.projectSearchHint }), b;
+  }, [$, e, t, j, S, i, f]), E = B.map((b, R) => b.kind === "header" ? -1 : R).filter((b) => b >= 0);
+  se(() => {
+    if (!f) return;
+    y(""), d(0), setTimeout(() => {
       var o;
       return (o = x.current) == null ? void 0 : o.focus();
     }, 0);
-    const y = () => {
-      var f, m;
-      const o = (f = b.current) == null ? void 0 : f.getBoundingClientRect();
+    const b = () => {
+      var h, m;
+      const o = (h = v.current) == null ? void 0 : h.getBoundingClientRect();
       if (!o) return;
       let u = window.innerHeight;
-      for (let k = (m = b.current) == null ? void 0 : m.parentElement; k; k = k.parentElement) {
+      for (let k = (m = v.current) == null ? void 0 : m.parentElement; k; k = k.parentElement) {
         const L = getComputedStyle(k).overflowY;
         if (L === "auto" || L === "scroll" || L === "hidden") {
           u = Math.min(u, k.getBoundingClientRect().bottom);
@@ -2504,40 +2515,40 @@ function ns({
       }
       U(Math.max(160, Math.min(480, u - o.bottom - 4 - 110)));
     };
-    y(), window.addEventListener("resize", y), setTimeout(() => {
+    b(), window.addEventListener("resize", b), setTimeout(() => {
       var o, u;
       return (u = (o = I.current) == null ? void 0 : o.querySelector('[aria-selected="true"]')) == null ? void 0 : u.scrollIntoView({ block: "center" });
     }, 0);
-    const T = (o) => {
+    const R = (o) => {
       var u;
-      (u = b.current) != null && u.contains(o.target) || g(!1);
+      (u = v.current) != null && u.contains(o.target) || g(!1);
     };
-    return document.addEventListener("mousedown", T), () => {
-      document.removeEventListener("mousedown", T), window.removeEventListener("resize", y);
+    return document.addEventListener("mousedown", R), () => {
+      document.removeEventListener("mousedown", R), window.removeEventListener("resize", b);
     };
-  }, [h]), oe(() => {
-    var y, T;
-    _.current && (_.current = !1, (T = (y = I.current) == null ? void 0 : y.querySelector(`[data-row="${E[A]}"]`)) == null || T.scrollIntoView({ block: "nearest" }));
+  }, [f]), se(() => {
+    var b, R;
+    W.current && (W.current = !1, (R = (b = I.current) == null ? void 0 : b.querySelector(`[data-row="${E[A]}"]`)) == null || R.scrollIntoView({ block: "nearest" }));
   }, [A]);
-  const Z = (y) => {
-    !y || y.kind === "header" || (y.kind === "all" ? a(null) : (es(y.p.identifier), a(y.p.identifier)), g(!1));
-  }, V = (y, T) => $((o) => {
+  const Z = (b) => {
+    !b || b.kind === "header" || (b.kind === "all" ? r(null) : (ts(b.p.identifier), r(b.p.identifier)), g(!1));
+  }, V = (b, R) => N((o) => {
     const u = new Set(o);
-    return T ?? !u.has(y) ? u.add(y) : u.delete(y), u;
-  }), K = (y) => {
-    const T = B[E[A]];
-    y.key === "ArrowDown" ? (y.preventDefault(), _.current = !0, d((o) => Math.min(E.length - 1, o + 1))) : y.key === "ArrowUp" ? (y.preventDefault(), _.current = !0, d((o) => Math.max(0, o - 1))) : y.key === "Enter" ? (y.preventDefault(), Z(T)) : y.key === "Escape" ? (y.preventDefault(), y.stopPropagation(), g(!1)) : (y.key === "ArrowRight" || y.key === "ArrowLeft") && !R && (T == null ? void 0 : T.kind) === "project" && T.hasChildren && (y.preventDefault(), V(T.p.id, y.key === "ArrowLeft"));
-  }, G = D ? N.pathOf(D) : l.projectAll;
-  return /* @__PURE__ */ c("div", { ref: b, style: { position: "relative" }, children: [
+    return R ?? !u.has(b) ? u.add(b) : u.delete(b), u;
+  }), K = (b) => {
+    const R = B[E[A]];
+    b.key === "ArrowDown" ? (b.preventDefault(), W.current = !0, d((o) => Math.min(E.length - 1, o + 1))) : b.key === "ArrowUp" ? (b.preventDefault(), W.current = !0, d((o) => Math.max(0, o - 1))) : b.key === "Enter" ? (b.preventDefault(), Z(R)) : b.key === "Escape" ? (b.preventDefault(), b.stopPropagation(), g(!1)) : (b.key === "ArrowRight" || b.key === "ArrowLeft") && !$ && (R == null ? void 0 : R.kind) === "project" && R.hasChildren && (b.preventDefault(), V(R.p.id, b.key === "ArrowLeft"));
+  }, G = T ? j.pathOf(T) : i.projectAll;
+  return /* @__PURE__ */ c("div", { ref: v, style: { position: "relative" }, children: [
     /* @__PURE__ */ c(
       "button",
       {
         type: "button",
         "aria-haspopup": "listbox",
-        "aria-expanded": h,
-        "aria-label": l.projectFilter,
-        title: (D == null ? void 0 : D.name) ?? l.projectAll,
-        onClick: () => g((y) => !y),
+        "aria-expanded": f,
+        "aria-label": i.projectFilter,
+        title: (T == null ? void 0 : T.name) ?? i.projectAll,
+        onClick: () => g((b) => !b),
         style: {
           ...Q.card,
           display: "flex",
@@ -2552,12 +2563,12 @@ function ns({
         children: [
           /* @__PURE__ */ n("span", { "aria-hidden": !0, children: "📁" }),
           /* @__PURE__ */ n("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: G }),
-          D && !i ? /* @__PURE__ */ n("span", { style: { ...Q.muted, fontSize: 11, whiteSpace: "nowrap" }, children: l.projectOnlyThis }) : null,
+          T && !l ? /* @__PURE__ */ n("span", { style: { ...Q.muted, fontSize: 11, whiteSpace: "nowrap" }, children: i.projectOnlyThis }) : null,
           /* @__PURE__ */ n("span", { "aria-hidden": !0, style: Q.muted, children: "▾" })
         ]
       }
     ),
-    h ? /* @__PURE__ */ c(
+    f ? /* @__PURE__ */ c(
       "div",
       {
         onKeyDown: K,
@@ -2578,12 +2589,12 @@ function ns({
             "input",
             {
               ref: x,
-              value: R,
-              onChange: (y) => {
-                v(y.target.value), d(0);
+              value: $,
+              onChange: (b) => {
+                y(b.target.value), d(0);
               },
-              placeholder: l.projectSearch,
-              "aria-label": l.projectSearch,
+              placeholder: i.projectSearch,
+              "aria-label": i.projectSearch,
               style: {
                 width: "100%",
                 fontSize: 13,
@@ -2595,20 +2606,20 @@ function ns({
               }
             }
           ) }),
-          /* @__PURE__ */ n("ul", { ref: I, role: "listbox", style: { listStyle: "none", margin: 0, padding: 4, maxHeight: X, overflowY: "auto", overscrollBehavior: "contain" }, children: B.map((y, T) => {
-            if (y.kind === "header")
-              return /* @__PURE__ */ n("li", { style: { ...Q.muted, fontSize: 11, padding: "8px 8px 4px" }, children: y.label }, `h${T}`);
-            const o = E[A] === T, u = y.kind === "all" ? !D : (D == null ? void 0 : D.id) === y.p.id;
+          /* @__PURE__ */ n("ul", { ref: I, role: "listbox", style: { listStyle: "none", margin: 0, padding: 4, maxHeight: X, overflowY: "auto", overscrollBehavior: "contain" }, children: B.map((b, R) => {
+            if (b.kind === "header")
+              return /* @__PURE__ */ n("li", { style: { ...Q.muted, fontSize: 11, padding: "8px 8px 4px" }, children: b.label }, `h${R}`);
+            const o = E[A] === R, u = b.kind === "all" ? !T : (T == null ? void 0 : T.id) === b.p.id;
             return /* @__PURE__ */ c(
               "li",
               {
-                "data-row": T,
+                "data-row": R,
                 role: "option",
                 "aria-selected": u,
-                title: y.kind === "project" ? y.p.name : void 0,
-                onMouseEnter: () => d(E.indexOf(T)),
-                onMouseDown: (f) => {
-                  f.preventDefault(), Z(y);
+                title: b.kind === "project" ? b.p.name : void 0,
+                onMouseEnter: () => d(E.indexOf(R)),
+                onMouseDown: (h) => {
+                  h.preventDefault(), Z(b);
                 },
                 style: {
                   display: "flex",
@@ -2618,20 +2629,20 @@ function ns({
                   borderRadius: 4,
                   fontSize: 13,
                   cursor: "pointer",
-                  paddingLeft: 8 + (y.kind === "project" ? y.depth * 16 : 0),
+                  paddingLeft: 8 + (b.kind === "project" ? b.depth * 16 : 0),
                   background: o ? "var(--bg-hover)" : void 0
                 },
                 children: [
-                  y.kind === "project" && y.hasChildren ? /* @__PURE__ */ n(
+                  b.kind === "project" && b.hasChildren ? /* @__PURE__ */ n(
                     "span",
                     {
                       role: "button",
-                      "aria-label": y.collapsed ? l.projectExpand : l.projectCollapse,
-                      onMouseDown: (f) => {
-                        f.preventDefault(), f.stopPropagation(), V(y.p.id);
+                      "aria-label": b.collapsed ? i.projectExpand : i.projectCollapse,
+                      onMouseDown: (h) => {
+                        h.preventDefault(), h.stopPropagation(), V(b.p.id);
                       },
                       style: { width: 14, textAlign: "center", ...Q.muted },
-                      children: y.collapsed ? "▸" : "▾"
+                      children: b.collapsed ? "▸" : "▾"
                     }
                   ) : /* @__PURE__ */ n("span", { style: { width: 14 } }),
                   /* @__PURE__ */ c("span", { style: { flex: 1, minWidth: 0 }, children: [
@@ -2643,17 +2654,17 @@ function ns({
                           overflow: "hidden",
                           textOverflow: "ellipsis",
                           whiteSpace: "nowrap",
-                          ...y.kind === "project" && !y.member ? Q.muted : {}
+                          ...b.kind === "project" && !b.member ? Q.muted : {}
                         },
-                        children: y.kind === "all" ? l.projectAll : y.label
+                        children: b.kind === "all" ? i.projectAll : b.label
                       }
                     ),
-                    y.kind === "project" && y.path && y.path !== y.label ? /* @__PURE__ */ n("span", { style: { display: "block", ...Q.muted, fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: y.path }) : null
+                    b.kind === "project" && b.path && b.path !== b.label ? /* @__PURE__ */ n("span", { style: { display: "block", ...Q.muted, fontSize: 11, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: b.path }) : null
                   ] }),
                   u ? /* @__PURE__ */ n("span", { "aria-hidden": !0, children: "✓" }) : null
                 ]
               },
-              y.kind === "all" ? "all" : `${T}-${y.p.id}`
+              b.kind === "all" ? "all" : `${R}-${b.p.id}`
             );
           }) }),
           /* @__PURE__ */ c(
@@ -2666,19 +2677,19 @@ function ns({
                 gap: 6,
                 padding: "8px 12px",
                 borderTop: "1px solid var(--border)",
-                ...D ? {} : Q.muted
+                ...T ? {} : Q.muted
               },
               children: [
                 /* @__PURE__ */ n(
                   "input",
                   {
                     type: "checkbox",
-                    disabled: !D,
-                    checked: i,
-                    onChange: (y) => r(y.target.checked)
+                    disabled: !T,
+                    checked: l,
+                    onChange: (b) => a(b.target.checked)
                   }
                 ),
-                l.includeSubprojects
+                i.includeSubprojects
               ]
             }
           )
@@ -2687,48 +2698,48 @@ function ns({
     ) : null
   ] });
 }
-const ze = { fontSize: 13, padding: "4px 6px", maxWidth: 240 };
-function ss({
+const Ue = { fontSize: 13, padding: "4px 6px", maxWidth: 240 };
+function os({
   expr: e,
   setExpr: t,
   meta: s,
-  members: a,
-  views: i,
-  onApplyView: r,
-  onSaveView: l,
-  advancedOpen: h,
+  members: r,
+  views: l,
+  onApplyView: a,
+  onSaveView: i,
+  advancedOpen: f,
   onToggleAdvanced: g
 }) {
-  var T;
-  const R = ce(), v = re(), A = _t(e), d = ae(() => new Set((s == null ? void 0 : s.myProjectIds) ?? []), [s]), S = rn({
+  var R;
+  const $ = ce(), y = re(), A = Wt(e), d = ae(() => new Set((s == null ? void 0 : s.myProjectIds) ?? []), [s]), S = rn({
     queries: St.map((o) => ({
-      queryKey: ["tabCount", Ze(e, o)],
-      queryFn: ({ signal: u }) => R.get(`${ne}/issues${ve({ query: Ze(e, o), limit: 1 })}`, { signal: u }),
+      queryKey: ["tabCount", tt(e, o)],
+      queryFn: ({ signal: u }) => $.get(`${ne}/issues${be({ query: tt(e, o), limit: 1 })}`, { signal: u }),
       staleTime: 3e4
     }))
-  }), $ = {
-    mine: v.tabMine,
-    requested: v.tabRequested,
-    overdue: v.tabOverdue,
-    all: v.tabAll
-  }, b = vn(e), [x, I] = F(b);
-  oe(() => I(b), [b]), oe(() => {
-    if (x.trim() === b) return;
+  }), N = {
+    mine: y.tabMine,
+    requested: y.tabRequested,
+    overdue: y.tabOverdue,
+    all: y.tabAll
+  }, v = vn(e), [x, I] = F(v);
+  se(() => I(v), [v]), se(() => {
+    if (x.trim() === v) return;
     const o = setTimeout(() => t(xt(e, x.trim())), 400);
     return () => clearTimeout(o);
   }, [x]);
-  const [_, X] = F(!1), [U, N] = F(""), D = Ht(e), B = Ee(e, "status") ?? "", E = Ee(e, "assignee") ?? "", Z = Ee(e, "tracker") ?? "", V = Ee(e, "subproject") === "none", K = (T = Jt(e)) == null ? void 0 : T.token, G = xn(e).filter((o) => o !== K), y = (o, u) => !o || u.includes(o);
+  const [W, X] = F(!1), [U, j] = F(""), T = Ht(e), B = Ee(e, "status") ?? "", E = Ee(e, "assignee") ?? "", Z = Ee(e, "tracker") ?? "", V = Ee(e, "subproject") === "none", K = (R = Jt(e)) == null ? void 0 : R.token, G = xn(e).filter((o) => o !== K), b = (o, u) => !o || u.includes(o);
   return /* @__PURE__ */ c("div", { style: { marginBottom: 8 }, children: [
-    /* @__PURE__ */ n("div", { role: "tablist", "aria-label": v.tabList, className: "flex items-center gap-2", style: { marginBottom: 8, flexWrap: "wrap" }, children: St.map((o, u) => /* @__PURE__ */ c(
+    /* @__PURE__ */ n("div", { role: "tablist", "aria-label": y.tabList, className: "flex items-center gap-2", style: { marginBottom: 8, flexWrap: "wrap" }, children: St.map((o, u) => /* @__PURE__ */ c(
       H,
       {
         type: "button",
         role: "tab",
         "aria-selected": A === o,
         primary: A === o,
-        onClick: () => t(Ze(e, o)),
+        onClick: () => t(tt(e, o)),
         children: [
-          $[o],
+          N[o],
           S[u].data ? ` ${S[u].data.total}` : ""
         ]
       },
@@ -2736,11 +2747,11 @@ function ss({
     )) }),
     /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { marginBottom: 8, flexWrap: "wrap" }, children: [
       /* @__PURE__ */ n(
-        ns,
+        ss,
         {
           projects: (s == null ? void 0 : s.projects) ?? [],
           myIds: d,
-          value: D,
+          value: T,
           onChange: (o) => t(bn($e(e, "subproject", null), o)),
           includeSubprojects: !V,
           onIncludeSubprojects: (o) => t($e(e, "subproject", o ? null : "none"))
@@ -2749,15 +2760,15 @@ function ss({
       /* @__PURE__ */ c(
         "select",
         {
-          "aria-label": v.filterStatus,
+          "aria-label": y.filterStatus,
           value: B,
           onChange: (o) => t($e(e, "status", o.target.value || null)),
-          style: ze,
+          style: Ue,
           children: [
-            /* @__PURE__ */ n("option", { value: "", children: v.statusOpen }),
-            /* @__PURE__ */ n("option", { value: "closed", children: v.statusClosed }),
-            /* @__PURE__ */ n("option", { value: "*", children: v.statusAny }),
-            y(B, ["closed", "*", "open", ...((s == null ? void 0 : s.statuses) ?? []).map((o) => String(o.id))]) ? null : /* @__PURE__ */ n("option", { value: B, children: B }),
+            /* @__PURE__ */ n("option", { value: "", children: y.statusOpen }),
+            /* @__PURE__ */ n("option", { value: "closed", children: y.statusClosed }),
+            /* @__PURE__ */ n("option", { value: "*", children: y.statusAny }),
+            b(B, ["closed", "*", "open", ...((s == null ? void 0 : s.statuses) ?? []).map((o) => String(o.id))]) ? null : /* @__PURE__ */ n("option", { value: B, children: B }),
             ((s == null ? void 0 : s.statuses) ?? []).map((o) => /* @__PURE__ */ n("option", { value: String(o.id), children: o.name }, o.id))
           ]
         }
@@ -2765,34 +2776,34 @@ function ss({
       /* @__PURE__ */ c(
         "select",
         {
-          "aria-label": v.filterAssignee,
+          "aria-label": y.filterAssignee,
           value: E,
           onChange: (o) => t($e(e, "assignee", o.target.value || null)),
-          style: ze,
+          style: Ue,
           children: [
-            /* @__PURE__ */ n("option", { value: "", children: v.assigneeAny }),
-            /* @__PURE__ */ n("option", { value: "me", children: v.assigneeMe }),
-            /* @__PURE__ */ n("option", { value: "none", children: v.unassigned }),
-            y(E, ["me", "none", ...a.map((o) => String(o.id))]) ? null : /* @__PURE__ */ n("option", { value: E, children: E }),
-            a.map((o) => /* @__PURE__ */ n("option", { value: String(o.id), children: o.group ? `👥 ${o.name}` : o.name }, o.id))
+            /* @__PURE__ */ n("option", { value: "", children: y.assigneeAny }),
+            /* @__PURE__ */ n("option", { value: "me", children: y.assigneeMe }),
+            /* @__PURE__ */ n("option", { value: "none", children: y.unassigned }),
+            b(E, ["me", "none", ...r.map((o) => String(o.id))]) ? null : /* @__PURE__ */ n("option", { value: E, children: E }),
+            r.map((o) => /* @__PURE__ */ n("option", { value: String(o.id), children: o.group ? `👥 ${o.name}` : o.name }, o.id))
           ]
         }
       ),
       /* @__PURE__ */ c(
         "select",
         {
-          "aria-label": v.filterTracker,
+          "aria-label": y.filterTracker,
           value: Z,
           onChange: (o) => t($e(e, "tracker", o.target.value || null)),
-          style: ze,
+          style: Ue,
           children: [
-            /* @__PURE__ */ n("option", { value: "", children: v.trackerAny }),
-            y(Z, ((s == null ? void 0 : s.trackers) ?? []).map((o) => String(o.id))) ? null : /* @__PURE__ */ n("option", { value: Z, children: Z }),
+            /* @__PURE__ */ n("option", { value: "", children: y.trackerAny }),
+            b(Z, ((s == null ? void 0 : s.trackers) ?? []).map((o) => String(o.id))) ? null : /* @__PURE__ */ n("option", { value: Z, children: Z }),
             ((s == null ? void 0 : s.trackers) ?? []).map((o) => /* @__PURE__ */ n("option", { value: String(o.id), children: o.name }, o.id))
           ]
         }
       ),
-      /* @__PURE__ */ n(Yn, { expr: e, setExpr: t })
+      /* @__PURE__ */ n(Xn, { expr: e, setExpr: t })
     ] }),
     /* @__PURE__ */ c(
       "form",
@@ -2813,32 +2824,32 @@ function ss({
                 const u = o.clipboardData.getData("text");
                 if (!/[\r\n\t]/.test(u)) return;
                 o.preventDefault();
-                const f = o.currentTarget, m = u.replace(/[\r\n\t]+/g, " ").trim(), k = f.selectionStart ?? x.length, L = f.selectionEnd ?? x.length;
+                const h = o.currentTarget, m = u.replace(/[\r\n\t]+/g, " ").trim(), k = h.selectionStart ?? x.length, L = h.selectionEnd ?? x.length;
                 I(x.slice(0, k) + m + x.slice(L));
               },
-              placeholder: v.keywordPlaceholder,
-              "aria-label": v.keywordPlaceholder,
+              placeholder: y.keywordPlaceholder,
+              "aria-label": y.keywordPlaceholder,
               style: { width: "100%" }
             }
           ) }),
-          /* @__PURE__ */ n(H, { type: "button", onClick: g, "aria-expanded": h, children: h ? v.advancedHide : v.advanced }),
+          /* @__PURE__ */ n(H, { type: "button", onClick: g, "aria-expanded": f, children: f ? y.advancedHide : y.advanced }),
           /* @__PURE__ */ c(
             "select",
             {
-              "aria-label": v.savedViews,
+              "aria-label": y.savedViews,
               value: "",
               onChange: (o) => {
-                const u = i[Number(o.target.value)];
-                u && r(u), o.target.value = "";
+                const u = l[Number(o.target.value)];
+                u && a(u), o.target.value = "";
               },
-              style: { ...ze, maxWidth: 160 },
+              style: { ...Ue, maxWidth: 160 },
               children: [
-                /* @__PURE__ */ n("option", { value: "", children: v.savedViews }),
-                i.map((o, u) => /* @__PURE__ */ n("option", { value: u, children: o.name }, o.name))
+                /* @__PURE__ */ n("option", { value: "", children: y.savedViews }),
+                l.map((o, u) => /* @__PURE__ */ n("option", { value: u, children: o.name }, o.name))
               ]
             }
           ),
-          /* @__PURE__ */ n(H, { type: "button", onClick: () => X((o) => !o), title: v.viewSaveHint, children: v.viewSave })
+          /* @__PURE__ */ n(H, { type: "button", onClick: () => X((o) => !o), title: y.viewSaveHint, children: y.viewSave })
         ]
       }
     ),
@@ -2846,11 +2857,11 @@ function ss({
       "div",
       {
         className: "flex items-center gap-2",
-        "aria-label": v.otherFilters,
+        "aria-label": y.otherFilters,
         style: { flexWrap: "wrap", marginTop: 6, fontSize: 12 },
         children: [
           /* @__PURE__ */ c("span", { style: Q.muted, children: [
-            v.otherFilters,
+            y.otherFilters,
             ":"
           ] }),
           G.map((o, u) => /* @__PURE__ */ c("span", { style: { ...Q.chip, cursor: "default" }, children: [
@@ -2859,8 +2870,8 @@ function ss({
               "button",
               {
                 type: "button",
-                "aria-label": `${v.chipRemove}: ${o}`,
-                title: v.chipRemove,
+                "aria-label": `${y.chipRemove}: ${o}`,
+                title: y.chipRemove,
                 onClick: () => t(Sn(e, o)),
                 style: { opacity: 0.6, background: "none", border: 0, padding: 0, cursor: "pointer", color: "inherit" },
                 children: "✕"
@@ -2870,45 +2881,45 @@ function ss({
         ]
       }
     ) : null,
-    _ ? /* @__PURE__ */ c(
+    W ? /* @__PURE__ */ c(
       "form",
       {
         className: "flex items-center gap-2",
         style: { marginTop: 6 },
         onSubmit: (o) => {
-          o.preventDefault(), U.trim() && (l(U.trim()), N(""), X(!1));
+          o.preventDefault(), U.trim() && (i(U.trim()), j(""), X(!1));
         },
         children: [
           /* @__PURE__ */ n(
             je,
             {
               value: U,
-              onChange: (o) => N(o.target.value),
-              placeholder: v.viewNamePlaceholder,
+              onChange: (o) => j(o.target.value),
+              placeholder: y.viewNamePlaceholder,
               style: { width: 220 }
             }
           ),
-          /* @__PURE__ */ n(H, { primary: !0, type: "submit", children: v.viewSaveOk })
+          /* @__PURE__ */ n(H, { primary: !0, type: "submit", children: y.viewSaveOk })
         ]
       }
     ) : null
   ] });
 }
-function os({
+function rs({
   project: e,
   versions: t,
   expr: s,
-  setExpr: a
+  setExpr: r
 }) {
-  const i = ce(), r = re(), l = Ee(s, "version") ?? "", h = /^\d+$/.test(l) ? Number(l) : null, g = t.filter((S) => S.status !== "closed"), R = pe({
-    queryKey: ["version", h],
-    queryFn: () => i.get(`${ne}/version${ve({ id: h })}`),
-    enabled: h != null,
+  const l = ce(), a = re(), i = Ee(s, "version") ?? "", f = /^\d+$/.test(i) ? Number(i) : null, g = t.filter((S) => S.status !== "closed"), $ = pe({
+    queryKey: ["version", f],
+    queryFn: () => l.get(`${ne}/version${be({ id: f })}`),
+    enabled: f != null,
     staleTime: 3e4
   });
   if (!e)
-    return /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px" }, children: r.versionPickProject });
-  const v = R.data, A = v && v.total ? Math.round(v.closed / v.total * 100) : 0, d = v != null && v.dueDate ? zt(v.dueDate) : null;
+    return /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { margin: "0 0 8px" }, children: a.versionPickProject });
+  const y = $.data, A = y && y.total ? Math.round(y.closed / y.total * 100) : 0, d = y != null && y.dueDate ? zt(y.dueDate) : null;
   return /* @__PURE__ */ c(
     "div",
     {
@@ -2918,116 +2929,116 @@ function os({
         /* @__PURE__ */ c(
           "select",
           {
-            "aria-label": r.versionLabel,
-            value: l,
-            onChange: (S) => a($e(s, "version", S.target.value || null)),
+            "aria-label": a.versionLabel,
+            value: i,
+            onChange: (S) => r($e(s, "version", S.target.value || null)),
             style: { fontSize: 13, padding: "4px 6px", maxWidth: 260 },
             children: [
-              /* @__PURE__ */ n("option", { value: "", children: r.versionAll }),
-              /* @__PURE__ */ n("option", { value: "none", children: r.versionNone }),
-              l && l !== "none" && !g.some((S) => String(S.id) === l) ? /* @__PURE__ */ n("option", { value: l, children: (v == null ? void 0 : v.name) ?? l }) : null,
+              /* @__PURE__ */ n("option", { value: "", children: a.versionAll }),
+              /* @__PURE__ */ n("option", { value: "none", children: a.versionNone }),
+              i && i !== "none" && !g.some((S) => String(S.id) === i) ? /* @__PURE__ */ n("option", { value: i, children: (y == null ? void 0 : y.name) ?? i }) : null,
               g.map((S) => /* @__PURE__ */ n("option", { value: String(S.id), children: S.name }, S.id))
             ]
           }
         ),
-        h != null && v ? /* @__PURE__ */ c(Ce, { children: [
+        f != null && y ? /* @__PURE__ */ c(Ce, { children: [
           /* @__PURE__ */ n(
             "div",
             {
               role: "progressbar",
-              "aria-label": r.versionProgress,
+              "aria-label": a.versionProgress,
               "aria-valuemin": 0,
-              "aria-valuemax": v.total,
-              "aria-valuenow": v.closed,
+              "aria-valuemax": y.total,
+              "aria-valuenow": y.closed,
               style: { flex: "1 1 160px", maxWidth: 320, height: 8, borderRadius: 4, background: "var(--border)", overflow: "hidden" },
               children: /* @__PURE__ */ n("div", { style: { width: `${A}%`, height: "100%", background: "var(--accent)" } })
             }
           ),
-          /* @__PURE__ */ n("span", { className: "text-sm", children: r.versionCount(v.closed, v.total, A) }),
-          v.dueDate ? /* @__PURE__ */ n("span", { className: "text-sm", style: d != null && d < 0 && v.closed < v.total ? { color: "var(--err, #d33)" } : Q.muted, children: r.versionDue(Ie(v.dueDate), d ?? 0) }) : /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: r.versionNoDue })
-        ] }) : h != null && R.isLoading ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: r.loading }) : l === "none" ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: r.versionNoneHint }) : g.length === 0 ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: r.versionEmpty }) : null
+          /* @__PURE__ */ n("span", { className: "text-sm", children: a.versionCount(y.closed, y.total, A) }),
+          y.dueDate ? /* @__PURE__ */ n("span", { className: "text-sm", style: d != null && d < 0 && y.closed < y.total ? { color: "var(--err, #d33)" } : Q.muted, children: a.versionDue(Ie(y.dueDate), d ?? 0) }) : /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: a.versionNoDue })
+        ] }) : f != null && $.isLoading ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: a.loading }) : i === "none" ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: a.versionNoneHint }) : g.length === 0 ? /* @__PURE__ */ n("span", { className: "text-sm text-muted", children: a.versionEmpty }) : null
       ]
     }
   );
 }
-function rs(e, t) {
-  const s = new Set((e == null ? void 0 : e.myProjectIds) ?? []), a = {
-    status: ["open", "closed", "*", ...((e == null ? void 0 : e.statuses) ?? []).map((i) => i.name)],
-    tracker: ((e == null ? void 0 : e.trackers) ?? []).map((i) => i.name),
-    priority: ((e == null ? void 0 : e.priorities) ?? []).map((i) => i.name),
+function as(e, t) {
+  const s = new Set((e == null ? void 0 : e.myProjectIds) ?? []), r = {
+    status: ["open", "closed", "*", ...((e == null ? void 0 : e.statuses) ?? []).map((l) => l.name)],
+    tracker: ((e == null ? void 0 : e.trackers) ?? []).map((l) => l.name),
+    priority: ((e == null ? void 0 : e.priorities) ?? []).map((l) => l.name),
     // the user's own projects first
-    project: [...(e == null ? void 0 : e.projects) ?? []].sort((i, r) => +!s.has(i.id) - +!s.has(r.id)).map((i) => i.identifier),
-    assignee: ["me", "none", ...((t == null ? void 0 : t.members) ?? []).map((i) => i.name)],
-    author: ["me", "none", ...((t == null ? void 0 : t.members) ?? []).map((i) => i.name)],
-    version: ((t == null ? void 0 : t.versions) ?? []).map((i) => i.name),
-    category: ((t == null ? void 0 : t.categories) ?? []).map((i) => i.name),
+    project: [...(e == null ? void 0 : e.projects) ?? []].sort((l, a) => +!s.has(l.id) - +!s.has(a.id)).map((l) => l.identifier),
+    assignee: ["me", "none", ...((t == null ? void 0 : t.members) ?? []).map((l) => l.name)],
+    author: ["me", "none", ...((t == null ? void 0 : t.members) ?? []).map((l) => l.name)],
+    version: ((t == null ? void 0 : t.versions) ?? []).map((l) => l.name),
+    category: ((t == null ? void 0 : t.categories) ?? []).map((l) => l.name),
     parent: ["none"]
   };
-  for (const i of (e == null ? void 0 : e.fields) ?? [])
-    i.kind === "date" && (a[i.key] = ["today", "yesterday", "this-week", "last-week", "this-month", "last-month", "<7d", ">30d"], i.key === "due" && a[i.key].unshift("overdue"));
-  return a;
+  for (const l of (e == null ? void 0 : e.fields) ?? [])
+    l.kind === "date" && (r[l.key] = ["today", "yesterday", "this-week", "last-week", "this-month", "last-month", "<7d", ">30d"], l.key === "due" && r[l.key].unshift("overdue"));
+  return r;
 }
-function as({
+function is({
   draft: e,
   setDraft: t,
   onSubmit: s,
-  meta: a,
-  options: i,
-  chips: r,
-  errors: l,
-  onEditChip: h,
+  meta: r,
+  options: l,
+  chips: a,
+  errors: i,
+  onEditChip: f,
   onRemoveChip: g,
-  views: R,
-  onApplyView: v,
+  views: $,
+  onApplyView: y,
   onSaveView: A,
   onDeleteView: d,
   inputRef: S
 }) {
-  const $ = re(), [b, x] = F(!1), [I, _] = F(0), [X, U] = F(!1), [N, D] = F(""), B = ge(null), E = ae(() => {
+  const N = re(), [v, x] = F(!1), [I, W] = F(0), [X, U] = F(!1), [j, T] = F(""), B = ge(null), E = ae(() => {
     const o = {};
-    for (const u of (a == null ? void 0 : a.fields) ?? []) {
+    for (const u of (r == null ? void 0 : r.fields) ?? []) {
       o[u.key] = u.key;
-      for (const f of u.aliases) o[f] = u.key;
+      for (const h of u.aliases) o[h] = u.key;
     }
     return o;
-  }, [a]), Z = ae(() => rs(a, i), [a, i]), V = ae(() => {
+  }, [r]), Z = ae(() => as(r, l), [r, l]), V = ae(() => {
     let o = !1, u = 0;
-    for (let f = 0; f < e.length; f++) {
-      const m = e[f];
-      m === '"' ? o = !o : /\s/.test(m) && !o && (u = f + 1);
+    for (let h = 0; h < e.length; h++) {
+      const m = e[h];
+      m === '"' ? o = !o : /\s/.test(m) && !o && (u = h + 1);
     }
     return e.slice(u);
   }, [e]), K = ae(() => {
-    var f;
+    var h;
     const o = V.replace(/^-/, ""), u = o.indexOf(":");
     if (u >= 0) {
-      const m = E[o.slice(0, u).toLowerCase()], k = ((f = o.slice(u + 1).split(",").pop()) == null ? void 0 : f.replace(/^["']/, "").toLowerCase()) ?? "";
-      return (m ? Z[m] ?? [] : []).filter((p) => p.toLowerCase().includes(k)).slice(0, 8).map((p) => ({ label: p, insert: Ye(p) }));
+      const m = E[o.slice(0, u).toLowerCase()], k = ((h = o.slice(u + 1).split(",").pop()) == null ? void 0 : h.replace(/^["']/, "").toLowerCase()) ?? "";
+      return (m ? Z[m] ?? [] : []).filter((p) => p.toLowerCase().includes(k)).slice(0, 8).map((p) => ({ label: p, insert: Xe(p) }));
     }
     if (/^[a-zA-Zぁ-ゟ゠-ヿ一-鿿.]*$/.test(o) || /^cf\./i.test(o)) {
       const m = [];
-      for (const k of (a == null ? void 0 : a.fields) ?? [])
+      for (const k of (r == null ? void 0 : r.fields) ?? [])
         for (const L of [k.key, ...k.aliases])
           L.toLowerCase().startsWith(o.toLowerCase()) && o !== L && m.push({ label: `${L}:`, insert: `${L}:` });
       o && "cf.".startsWith(o.toLowerCase()) && m.push({ label: "cf.", insert: "cf." });
-      for (const k of (i == null ? void 0 : i.customFields) ?? [])
+      for (const k of (l == null ? void 0 : l.customFields) ?? [])
         `cf.${k.name}`.toLowerCase().startsWith(o.toLowerCase()) && m.push({ label: `cf.${k.name}:`, insert: `cf.${k.name}:` });
       return m.slice(0, 8);
     }
     return [];
-  }, [V, a, i, E, Z]), G = (o) => {
+  }, [V, r, l, E, Z]), G = (o) => {
     var L;
     const u = K[o];
     if (!u) return;
-    const f = V.startsWith("-"), m = V.replace(/^-/, "").indexOf(":");
+    const h = V.startsWith("-"), m = V.replace(/^-/, "").indexOf(":");
     let k;
     if (m >= 0) {
-      const p = V.slice(0, f ? m + 2 : m + 1), C = V.slice(f ? m + 2 : m + 1).split(",");
+      const p = V.slice(0, h ? m + 2 : m + 1), C = V.slice(h ? m + 2 : m + 1).split(",");
       C[C.length - 1] = u.insert, k = p + C.join(",");
     } else
       k = V.startsWith("-") ? `-${u.insert}` : u.insert;
-    t(e.slice(0, e.length - V.length) + k), _(0), (L = S.current) == null || L.focus();
-  }, y = new Set(l.map((o) => o.token)), T = (o) => o.kind === "text" ? o.negated ? `¬ ${o.text}` : `“${o.text}”` : o.raw;
+    t(e.slice(0, e.length - V.length) + k), W(0), (L = S.current) == null || L.focus();
+  }, b = new Set(i.map((o) => o.token)), R = (o) => o.kind === "text" ? o.negated ? `¬ ${o.text}` : `“${o.text}”` : o.raw;
   return /* @__PURE__ */ c("div", { ref: B, style: { position: "relative", marginBottom: 8 }, children: [
     /* @__PURE__ */ c(
       "form",
@@ -3045,21 +3056,21 @@ function as({
                 ref: S,
                 value: e,
                 onChange: (o) => {
-                  t(o.target.value), x(!0), _(0);
+                  t(o.target.value), x(!0), W(0);
                 },
                 onFocus: () => x(!0),
                 onBlur: () => setTimeout(() => x(!1), 150),
                 onKeyDown: (o) => {
-                  o.key === "ArrowDown" && K.length ? (o.preventDefault(), _((u) => (u + 1) % K.length)) : o.key === "ArrowUp" && K.length ? (o.preventDefault(), _((u) => (u - 1 + K.length) % K.length)) : (o.key === "Tab" || o.key === "Enter") && b && K.length ? (o.preventDefault(), G(I)) : o.key === "Escape" && x(!1);
+                  o.key === "ArrowDown" && K.length ? (o.preventDefault(), W((u) => (u + 1) % K.length)) : o.key === "ArrowUp" && K.length ? (o.preventDefault(), W((u) => (u - 1 + K.length) % K.length)) : (o.key === "Tab" || o.key === "Enter") && v && K.length ? (o.preventDefault(), G(I)) : o.key === "Escape" && x(!1);
                 },
-                placeholder: $.searchPlaceholder,
-                "aria-label": $.searchPlaceholder,
-                "aria-expanded": b && K.length > 0,
+                placeholder: N.searchPlaceholder,
+                "aria-label": N.searchPlaceholder,
+                "aria-expanded": v && K.length > 0,
                 role: "combobox",
                 "aria-autocomplete": "list"
               }
             ),
-            b && K.length ? /* @__PURE__ */ n(
+            v && K.length ? /* @__PURE__ */ n(
               "ul",
               {
                 role: "listbox",
@@ -3081,10 +3092,10 @@ function as({
                   {
                     role: "option",
                     "aria-selected": u === I,
-                    onMouseDown: (f) => {
-                      f.preventDefault(), G(u);
+                    onMouseDown: (h) => {
+                      h.preventDefault(), G(u);
                     },
-                    onMouseEnter: () => _(u),
+                    onMouseEnter: () => W(u),
                     style: {
                       padding: "5px 8px",
                       borderRadius: 4,
@@ -3099,24 +3110,24 @@ function as({
               }
             ) : null
           ] }),
-          /* @__PURE__ */ n(H, { primary: !0, type: "submit", children: $.searchButton }),
+          /* @__PURE__ */ n(H, { primary: !0, type: "submit", children: N.searchButton }),
           /* @__PURE__ */ c(
             "select",
             {
-              "aria-label": $.savedViews,
+              "aria-label": N.savedViews,
               value: "",
               onChange: (o) => {
-                const u = R[Number(o.target.value)];
-                u && v(u), o.target.value = "";
+                const u = $[Number(o.target.value)];
+                u && y(u), o.target.value = "";
               },
               style: { fontSize: 13, padding: "4px 6px", maxWidth: 160 },
               children: [
-                /* @__PURE__ */ n("option", { value: "", children: $.savedViews }),
-                R.map((o, u) => /* @__PURE__ */ n("option", { value: u, children: o.name }, o.name))
+                /* @__PURE__ */ n("option", { value: "", children: N.savedViews }),
+                $.map((o, u) => /* @__PURE__ */ n("option", { value: u, children: o.name }, o.name))
               ]
             }
           ),
-          /* @__PURE__ */ n(H, { type: "button", onClick: () => U((o) => !o), title: $.viewSaveHint, children: $.viewSave })
+          /* @__PURE__ */ n(H, { type: "button", onClick: () => U((o) => !o), title: N.viewSaveHint, children: N.viewSave })
         ]
       }
     ),
@@ -3126,23 +3137,23 @@ function as({
         className: "flex items-center gap-2",
         style: { marginTop: 6 },
         onSubmit: (o) => {
-          o.preventDefault(), N.trim() && (A(N.trim()), D(""), U(!1));
+          o.preventDefault(), j.trim() && (A(j.trim()), T(""), U(!1));
         },
         children: [
           /* @__PURE__ */ n(
             je,
             {
-              value: N,
-              onChange: (o) => D(o.target.value),
-              placeholder: $.viewNamePlaceholder,
+              value: j,
+              onChange: (o) => T(o.target.value),
+              placeholder: N.viewNamePlaceholder,
               style: { width: 220 }
             }
           ),
-          /* @__PURE__ */ n(H, { primary: !0, type: "submit", children: $.viewSaveOk }),
-          R.length ? /* @__PURE__ */ c(
+          /* @__PURE__ */ n(H, { primary: !0, type: "submit", children: N.viewSaveOk }),
+          $.length ? /* @__PURE__ */ c(
             "select",
             {
-              "aria-label": $.viewDelete,
+              "aria-label": N.viewDelete,
               value: "",
               onChange: (o) => {
                 o.target.value && d(o.target.value), o.target.value = "";
@@ -3150,39 +3161,39 @@ function as({
               style: { fontSize: 13, padding: "4px 6px" },
               children: [
                 /* @__PURE__ */ c("option", { value: "", children: [
-                  $.viewDelete,
+                  N.viewDelete,
                   "…"
                 ] }),
-                R.map((o) => /* @__PURE__ */ n("option", { value: o.name, children: o.name }, o.name))
+                $.map((o) => /* @__PURE__ */ n("option", { value: o.name, children: o.name }, o.name))
               ]
             }
           ) : null
         ]
       }
     ) : null,
-    r.length || l.length ? /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { flexWrap: "wrap", marginTop: 6 }, children: [
-      r.map((o, u) => {
-        const f = y.has(o.raw);
+    a.length || i.length ? /* @__PURE__ */ c("div", { className: "flex items-center gap-2", style: { flexWrap: "wrap", marginTop: 6 }, children: [
+      a.map((o, u) => {
+        const h = b.has(o.raw);
         return /* @__PURE__ */ c(
           "span",
           {
             role: "button",
             tabIndex: 0,
-            title: f ? $.chipError : $.chipEditHint,
-            onClick: () => h(o.raw),
-            onKeyDown: (m) => m.key === "Enter" && h(o.raw),
+            title: h ? N.chipError : N.chipEditHint,
+            onClick: () => f(o.raw),
+            onKeyDown: (m) => m.key === "Enter" && f(o.raw),
             style: {
               ...Q.chip,
-              borderColor: f ? "var(--err, #d33)" : "var(--border)",
-              color: f ? "var(--err, #d33)" : void 0
+              borderColor: h ? "var(--err, #d33)" : "var(--border)",
+              color: h ? "var(--err, #d33)" : void 0
             },
             children: [
-              T(o),
+              R(o),
               /* @__PURE__ */ n(
                 "span",
                 {
                   role: "button",
-                  "aria-label": $.chipRemove,
+                  "aria-label": N.chipRemove,
                   onClick: (m) => {
                     m.stopPropagation(), g(o.raw);
                   },
@@ -3195,85 +3206,85 @@ function as({
           o.raw + u
         );
       }),
-      l.map((o, u) => /* @__PURE__ */ n("span", { className: "text-sm", style: { color: "var(--err, #d33)", fontSize: 12 }, children: $.queryError(o) }, "e" + u)),
-      /* @__PURE__ */ n(H, { type: "button", onClick: () => v(null), style: { fontSize: 12 }, children: $.clearFilters })
+      i.map((o, u) => /* @__PURE__ */ n("span", { className: "text-sm", style: { color: "var(--err, #d33)", fontSize: 12 }, children: N.queryError(o) }, "e" + u)),
+      /* @__PURE__ */ n(H, { type: "button", onClick: () => y(null), style: { fontSize: 12 }, children: N.clearFilters })
     ] }) : null
   ] });
 }
-function is({
+function ls({
   settings: e,
   meta: t,
   saving: s,
-  onSave: a
+  onSave: r
 }) {
-  var y, T;
-  const i = ce(), r = re(), [l, h] = F([]), [g, R] = F("all"), [v, A] = F(/* @__PURE__ */ new Set()), [d, S] = F("");
-  oe(() => {
-    h((e == null ? void 0 : e.syncRoots) ?? []), R((e == null ? void 0 : e.closedPolicy) ?? "all");
+  var b, R;
+  const l = ce(), a = re(), [i, f] = F([]), [g, $] = F("all"), [y, A] = F(/* @__PURE__ */ new Set()), [d, S] = F("");
+  se(() => {
+    f((e == null ? void 0 : e.syncRoots) ?? []), $((e == null ? void 0 : e.closedPolicy) ?? "all");
   }, [JSON.stringify((e == null ? void 0 : e.syncRoots) ?? []), e == null ? void 0 : e.closedPolicy]);
-  const { byId: $, kids: b, tops: x } = ae(() => {
-    const o = new Map(t.projects.map((f) => [f.id, f])), u = /* @__PURE__ */ new Map();
-    for (const f of t.projects) {
-      const m = f.parentId != null && o.has(f.parentId) ? f.parentId : null;
-      u.set(m, [...u.get(m) ?? [], f]);
+  const { byId: N, kids: v, tops: x } = ae(() => {
+    const o = new Map(t.projects.map((h) => [h.id, h])), u = /* @__PURE__ */ new Map();
+    for (const h of t.projects) {
+      const m = h.parentId != null && o.has(h.parentId) ? h.parentId : null;
+      u.set(m, [...u.get(m) ?? [], h]);
     }
     return { byId: o, kids: u, tops: u.get(null) ?? [] };
   }, [t.projects]), I = (o) => {
-    let u = o.parentId != null ? $.get(o.parentId) : void 0;
+    let u = o.parentId != null ? N.get(o.parentId) : void 0;
     for (; u; ) {
-      if (l.includes(u.id)) return !0;
-      u = u.parentId != null ? $.get(u.parentId) : void 0;
+      if (i.includes(u.id)) return !0;
+      u = u.parentId != null ? N.get(u.parentId) : void 0;
     }
     return !1;
-  }, _ = (o) => (b.get(o) ?? []).flatMap((u) => [u.id, ..._(u.id)]), X = (o, u) => h((f) => {
-    const m = new Set(u ? _(o.id) : []), k = f.filter((L) => L !== o.id && !m.has(L));
+  }, W = (o) => (v.get(o) ?? []).flatMap((u) => [u.id, ...W(u.id)]), X = (o, u) => f((h) => {
+    const m = new Set(u ? W(o.id) : []), k = h.filter((L) => L !== o.id && !m.has(L));
     return u ? [...k, o.id] : k;
-  }), U = d.trim().toLowerCase(), N = [];
+  }), U = d.trim().toLowerCase(), j = [];
   if (U)
     for (const o of t.projects)
-      (o.name.toLowerCase().includes(U) || o.identifier.toLowerCase().includes(U)) && N.push({ p: o, depth: 0 });
+      (o.name.toLowerCase().includes(U) || o.identifier.toLowerCase().includes(U)) && j.push({ p: o, depth: 0 });
   else {
-    const o = (u, f) => {
+    const o = (u, h) => {
       for (const m of u)
-        N.push({ p: m, depth: f }), v.has(m.id) && o(b.get(m.id) ?? [], f + 1);
+        j.push({ p: m, depth: h }), y.has(m.id) && o(v.get(m.id) ?? [], h + 1);
     };
     o(x, 0);
   }
-  const D = N.slice(0, 60).map((o) => o.p.id), B = Array.from(/* @__PURE__ */ new Set([...D, ...l])).sort((o, u) => o - u), E = pe({
+  const T = j.slice(0, 60).map((o) => o.p.id), B = Array.from(/* @__PURE__ */ new Set([...T, ...i])).sort((o, u) => o - u), E = pe({
     queryKey: ["syncCounts", B.join(",")],
-    queryFn: () => i.get(`${ne}/sync/counts?ids=${B.join(",")}`),
+    queryFn: () => l.get(`${ne}/sync/counts?ids=${B.join(",")}`),
     enabled: B.length > 0,
     staleTime: 5 * 6e4
-  }), Z = ((y = E.data) == null ? void 0 : y.counts) ?? {}, V = l.reduce((o, u) => {
-    const f = Z[String(u)];
-    return o + (g === "none" ? (f == null ? void 0 : f.open) ?? 0 : (f == null ? void 0 : f.all) ?? 0);
-  }, 0), K = (T = E.data) == null ? void 0 : T.secsPerIssue, G = K ? Math.max(1, Math.ceil(V * (K.page + K.journal) / 60)) : null;
-  return /* @__PURE__ */ c(Ue, { children: [
-    /* @__PURE__ */ n(Ve, { children: r.syncTitle }),
-    /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: r.syncHint }),
+  }), Z = ((b = E.data) == null ? void 0 : b.counts) ?? {}, V = i.reduce((o, u) => {
+    const h = Z[String(u)];
+    return o + (g === "none" ? (h == null ? void 0 : h.open) ?? 0 : (h == null ? void 0 : h.all) ?? 0);
+  }, 0), K = (R = E.data) == null ? void 0 : R.secsPerIssue, G = K ? Math.max(1, Math.ceil(V * (K.page + K.journal) / 60)) : null;
+  return /* @__PURE__ */ c(Ve, { children: [
+    /* @__PURE__ */ n(Ge, { children: a.syncTitle }),
+    /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: a.syncHint }),
     /* @__PURE__ */ n(
       je,
       {
         value: d,
         onChange: (o) => S(o.target.value),
-        placeholder: r.syncFilter,
+        placeholder: a.syncFilter,
         style: { width: "100%", marginBottom: 6 }
       }
     ),
-    /* @__PURE__ */ n("ul", { style: { listStyle: "none", margin: 0, padding: 0, maxHeight: 360, overflowY: "auto", fontSize: 13 }, children: N.map(({ p: o, depth: u }) => {
-      const f = I(o), m = (b.get(o.id) ?? []).length > 0, k = Z[String(o.id)];
+    /* @__PURE__ */ n("ul", { style: { listStyle: "none", margin: 0, padding: 0, maxHeight: 360, overflowY: "auto", fontSize: 13 }, children: j.map(({ p: o, depth: u }) => {
+      const h = I(o), m = (v.get(o.id) ?? []).length > 0, k = Z[String(o.id)];
       return /* @__PURE__ */ c("li", { style: { display: "flex", alignItems: "center", gap: 6, padding: "2px 0", paddingLeft: u * 18 }, children: [
         !U && m ? /* @__PURE__ */ n(
           "button",
           {
             type: "button",
-            "aria-label": v.has(o.id) ? r.projectCollapse : r.projectExpand,
+            "aria-label": y.has(o.id) ? a.projectCollapse : a.projectExpand,
             onClick: () => A((L) => {
               const p = new Set(L);
               return p.has(o.id) ? p.delete(o.id) : p.add(o.id), p;
             }),
             style: { width: 18, border: "none", background: "none", cursor: "pointer", padding: 0 },
-            children: v.has(o.id) ? "▾" : "▸"
+            children: y.has(o.id) ? "▾" : "▸"
           }
         ) : /* @__PURE__ */ n("span", { style: { width: 18 } }),
         /* @__PURE__ */ c("label", { style: { display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }, children: [
@@ -3281,89 +3292,89 @@ function is({
             "input",
             {
               type: "checkbox",
-              checked: f || l.includes(o.id),
-              disabled: f,
+              checked: h || i.includes(o.id),
+              disabled: h,
               onChange: (L) => X(o, L.target.checked)
             }
           ),
           /* @__PURE__ */ n("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: o.name }),
-          f ? /* @__PURE__ */ n("span", { className: "text-muted", children: r.inParens(r.syncIncluded) }) : null
+          h ? /* @__PURE__ */ n("span", { className: "text-muted", children: a.inParens(a.syncIncluded) }) : null
         ] }),
-        /* @__PURE__ */ n("span", { className: "text-muted", style: { whiteSpace: "nowrap" }, children: k && k.all != null ? r.syncCount(k.all, k.open ?? 0) : "" })
+        /* @__PURE__ */ n("span", { className: "text-muted", style: { whiteSpace: "nowrap" }, children: k && k.all != null ? a.syncCount(k.all, k.open ?? 0) : "" })
       ] }, o.id);
     }) }),
     /* @__PURE__ */ c("fieldset", { style: { border: "none", padding: 0, margin: "10px 0" }, children: [
-      /* @__PURE__ */ n("legend", { className: "text-sm", style: { marginBottom: 4 }, children: r.syncClosedPolicy }),
-      [["all", r.syncClosedAll], ["recent_year", r.syncClosedRecent], ["none", r.syncClosedNone]].map(([o, u]) => /* @__PURE__ */ c("label", { className: "text-sm", style: { display: "flex", gap: 6, alignItems: "center", padding: "1px 0" }, children: [
-        /* @__PURE__ */ n("input", { type: "radio", name: "rb-closed-policy", checked: g === o, onChange: () => R(o) }),
+      /* @__PURE__ */ n("legend", { className: "text-sm", style: { marginBottom: 4 }, children: a.syncClosedPolicy }),
+      [["all", a.syncClosedAll], ["recent_year", a.syncClosedRecent], ["none", a.syncClosedNone]].map(([o, u]) => /* @__PURE__ */ c("label", { className: "text-sm", style: { display: "flex", gap: 6, alignItems: "center", padding: "1px 0" }, children: [
+        /* @__PURE__ */ n("input", { type: "radio", name: "rb-closed-policy", checked: g === o, onChange: () => $(o) }),
         u
       ] }, o))
     ] }),
-    l.length && G != null ? /* @__PURE__ */ n("p", { className: "text-sm", style: { marginBottom: 8 }, children: r.syncEstimate(V, G) }) : null,
-    /* @__PURE__ */ n(H, { disabled: s, onClick: () => a({ syncRoots: l, closedPolicy: g }), children: r.syncSave })
+    i.length && G != null ? /* @__PURE__ */ n("p", { className: "text-sm", style: { marginBottom: 8 }, children: a.syncEstimate(V, G) }) : null,
+    /* @__PURE__ */ n(H, { disabled: s, onClick: () => r({ syncRoots: i, closedPolicy: g }), children: a.syncSave })
   ] });
 }
-function ls({ settings: e, meta: t }) {
-  const s = ce(), a = Be(), i = re(), [r, l] = F(""), [h, g] = F(""), [R, v] = F(null), [A, d] = F({}), [S, $] = F([]);
-  oe(() => {
-    e && (l(e.baseUrl), d(e.kanbanStages ?? {}), $(e.completedStatusIds ?? []));
+function cs({ settings: e, meta: t }) {
+  const s = ce(), r = Be(), l = re(), [a, i] = F(""), [f, g] = F(""), [$, y] = F(null), [A, d] = F({}), [S, N] = F([]);
+  se(() => {
+    e && (i(e.baseUrl), d(e.kanbanStages ?? {}), N(e.completedStatusIds ?? []));
   }, [e == null ? void 0 : e.baseUrl, JSON.stringify((e == null ? void 0 : e.kanbanStages) ?? {}), JSON.stringify((e == null ? void 0 : e.completedStatusIds) ?? [])]);
-  const b = (D) => v({ ok: !1, text: ht(D) === "owner_only" ? i.ownerOnly : be(D, i.errorFor, i.errorGeneric) }), x = Pe({
-    mutationFn: (D) => s.post(`${ne}/settings`, D),
-    onSuccess: (D) => {
-      a.setQueryData(["settings"], D), a.invalidateQueries(), g(""), v({ ok: !0, text: i.settingsSaved });
+  const v = (T) => y({ ok: !1, text: et(T) === "owner_only" ? l.ownerOnly : ve(T, l.errorFor, l.errorGeneric) }), x = Pe({
+    mutationFn: (T) => s.post(`${ne}/settings`, T),
+    onSuccess: (T) => {
+      r.setQueryData(["settings"], T), r.invalidateQueries(), g(""), y({ ok: !0, text: l.settingsSaved });
     },
-    onError: b
+    onError: v
   }), I = Pe({
     mutationFn: () => s.post(`${ne}/settings/test`, {
-      baseUrl: r.trim() || void 0,
-      apiKey: h.trim() || void 0
+      baseUrl: a.trim() || void 0,
+      apiKey: f.trim() || void 0
     }),
-    onSuccess: (D) => v({ ok: !0, text: i.settingsTestOk(D.user.name, D.user.login) }),
-    onError: b
-  }), _ = r.trim().startsWith("http://"), X = jn((t == null ? void 0 : t.statuses) ?? [], A), U = {
-    todo: i.stageTodo,
-    doing: i.stageDoing,
-    review: i.stageReview,
-    done: i.stageDone
-  }, N = (D, B) => d((E) => {
+    onSuccess: (T) => y({ ok: !0, text: l.settingsTestOk(T.user.name, T.user.login) }),
+    onError: v
+  }), W = a.trim().startsWith("http://"), X = jn((t == null ? void 0 : t.statuses) ?? [], A), U = {
+    todo: l.stageTodo,
+    doing: l.stageDoing,
+    review: l.stageReview,
+    done: l.stageDone
+  }, j = (T, B) => d((E) => {
     const Z = { ...E };
-    return B ? Z[String(D)] = B : delete Z[String(D)], Z;
+    return B ? Z[String(T)] = B : delete Z[String(T)], Z;
   });
   return /* @__PURE__ */ c("div", { className: "flex flex-col gap-4", style: { maxWidth: 760 }, children: [
-    R ? R.ok ? /* @__PURE__ */ c("p", { className: "text-sm", children: [
+    $ ? $.ok ? /* @__PURE__ */ c("p", { className: "text-sm", children: [
       /* @__PURE__ */ n(Ne, { variant: "ok", children: "✓" }),
       " ",
-      R.text
-    ] }) : /* @__PURE__ */ n(ye, { message: R.text, onDismiss: () => v(null) }) : null,
-    /* @__PURE__ */ c(Ue, { children: [
-      /* @__PURE__ */ n(Ve, { children: i.settingsConnection }),
-      /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: i.settingsConnectionHint }),
-      /* @__PURE__ */ n("label", { className: "text-sm", htmlFor: "rb-url", children: i.settingsUrl }),
+      $.text
+    ] }) : /* @__PURE__ */ n(ye, { message: $.text, onDismiss: () => y(null) }) : null,
+    /* @__PURE__ */ c(Ve, { children: [
+      /* @__PURE__ */ n(Ge, { children: l.settingsConnection }),
+      /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: l.settingsConnectionHint }),
+      /* @__PURE__ */ n("label", { className: "text-sm", htmlFor: "rb-url", children: l.settingsUrl }),
       /* @__PURE__ */ n(
         je,
         {
           id: "rb-url",
-          value: r,
-          onChange: (D) => l(D.target.value),
-          placeholder: i.settingsUrlPlaceholder,
+          value: a,
+          onChange: (T) => i(T.target.value),
+          placeholder: l.settingsUrlPlaceholder,
           autoComplete: "off",
           style: { width: "100%", marginBottom: 8 }
         }
       ),
-      _ ? /* @__PURE__ */ c("p", { className: "text-sm", style: { color: "var(--warn, inherit)", marginBottom: 8 }, children: [
+      W ? /* @__PURE__ */ c("p", { className: "text-sm", style: { color: "var(--warn, inherit)", marginBottom: 8 }, children: [
         "⚠ ",
-        i.settingsInsecure
+        l.settingsInsecure
       ] }) : null,
-      /* @__PURE__ */ n("label", { className: "text-sm", htmlFor: "rb-key", children: i.settingsKey }),
+      /* @__PURE__ */ n("label", { className: "text-sm", htmlFor: "rb-key", children: l.settingsKey }),
       /* @__PURE__ */ n(
         je,
         {
           id: "rb-key",
           type: "password",
-          value: h,
-          onChange: (D) => g(D.target.value),
-          placeholder: e != null && e.apiKeySet ? i.settingsKeySet : i.settingsKeyPlaceholder,
+          value: f,
+          onChange: (T) => g(T.target.value),
+          placeholder: e != null && e.apiKeySet ? l.settingsKeySet : l.settingsKeyPlaceholder,
           autoComplete: "new-password",
           style: { width: "100%", marginBottom: 10 }
         }
@@ -3373,67 +3384,67 @@ function ls({ settings: e, meta: t }) {
           H,
           {
             primary: !0,
-            disabled: x.isPending || !r.trim(),
-            onClick: () => x.mutate({ baseUrl: r.trim(), ...h.trim() ? { apiKey: h.trim() } : {} }),
-            children: i.settingsSave
+            disabled: x.isPending || !a.trim(),
+            onClick: () => x.mutate({ baseUrl: a.trim(), ...f.trim() ? { apiKey: f.trim() } : {} }),
+            children: l.settingsSave
           }
         ),
-        /* @__PURE__ */ n(H, { disabled: I.isPending || !r.trim(), onClick: () => I.mutate(), children: i.settingsTest })
+        /* @__PURE__ */ n(H, { disabled: I.isPending || !a.trim(), onClick: () => I.mutate(), children: l.settingsTest })
       ] })
     ] }),
-    t ? /* @__PURE__ */ n(is, { settings: e, meta: t, saving: x.isPending, onSave: (D) => x.mutate(D) }) : null,
-    t ? /* @__PURE__ */ c(Ue, { children: [
-      /* @__PURE__ */ n(Ve, { children: i.settingsStages }),
-      /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: i.settingsStagesHint }),
-      /* @__PURE__ */ n("table", { style: { fontSize: 13, borderCollapse: "collapse", marginBottom: 10 }, children: /* @__PURE__ */ n("tbody", { children: t.statuses.map((D) => /* @__PURE__ */ c("tr", { children: [
-        /* @__PURE__ */ n("td", { style: { padding: "3px 12px 3px 0" }, children: D.isClosed ? `✓ ${D.name}` : D.name }),
+    t ? /* @__PURE__ */ n(ls, { settings: e, meta: t, saving: x.isPending, onSave: (T) => x.mutate(T) }) : null,
+    t ? /* @__PURE__ */ c(Ve, { children: [
+      /* @__PURE__ */ n(Ge, { children: l.settingsStages }),
+      /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: l.settingsStagesHint }),
+      /* @__PURE__ */ n("table", { style: { fontSize: 13, borderCollapse: "collapse", marginBottom: 10 }, children: /* @__PURE__ */ n("tbody", { children: t.statuses.map((T) => /* @__PURE__ */ c("tr", { children: [
+        /* @__PURE__ */ n("td", { style: { padding: "3px 12px 3px 0" }, children: T.isClosed ? `✓ ${T.name}` : T.name }),
         /* @__PURE__ */ n("td", { style: { padding: 3 }, children: /* @__PURE__ */ c(
           "select",
           {
-            "aria-label": D.name,
-            value: A[String(D.id)] ?? "",
-            onChange: (B) => N(D.id, B.target.value),
+            "aria-label": T.name,
+            value: A[String(T.id)] ?? "",
+            onChange: (B) => j(T.id, B.target.value),
             style: { fontSize: 13, padding: "2px 6px" },
             children: [
-              /* @__PURE__ */ n("option", { value: "", children: `${i.settingsStagesDefault} ${U[X.get(D.id) ?? "doing"]}` }),
+              /* @__PURE__ */ n("option", { value: "", children: `${l.settingsStagesDefault} ${U[X.get(T.id) ?? "doing"]}` }),
               Kt.map((B) => /* @__PURE__ */ n("option", { value: B, children: U[B] }, B))
             ]
           }
         ) })
-      ] }, D.id)) }) }),
-      /* @__PURE__ */ n(H, { disabled: x.isPending, onClick: () => x.mutate({ kanbanStages: A }), children: i.settingsStagesSave })
+      ] }, T.id)) }) }),
+      /* @__PURE__ */ n(H, { disabled: x.isPending, onClick: () => x.mutate({ kanbanStages: A }), children: l.settingsStagesSave })
     ] }) : null,
-    t ? /* @__PURE__ */ c(Ue, { children: [
-      /* @__PURE__ */ n(Ve, { children: i.completedTitle }),
-      /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: i.completedHint }),
-      /* @__PURE__ */ n("div", { style: { marginBottom: 10 }, children: t.statuses.map((D) => /* @__PURE__ */ c("label", { className: "text-sm", style: { display: "flex", gap: 6, alignItems: "center", padding: "2px 0" }, children: [
+    t ? /* @__PURE__ */ c(Ve, { children: [
+      /* @__PURE__ */ n(Ge, { children: l.completedTitle }),
+      /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: l.completedHint }),
+      /* @__PURE__ */ n("div", { style: { marginBottom: 10 }, children: t.statuses.map((T) => /* @__PURE__ */ c("label", { className: "text-sm", style: { display: "flex", gap: 6, alignItems: "center", padding: "2px 0" }, children: [
         /* @__PURE__ */ n(
           "input",
           {
             type: "checkbox",
-            checked: S.includes(D.id),
-            onChange: (B) => $((E) => B.target.checked ? [...E, D.id] : E.filter((Z) => Z !== D.id))
+            checked: S.includes(T.id),
+            onChange: (B) => N((E) => B.target.checked ? [...E, T.id] : E.filter((Z) => Z !== T.id))
           }
         ),
-        D.isClosed ? `✓ ${D.name}` : D.name
-      ] }, D.id)) }),
-      /* @__PURE__ */ n(H, { disabled: x.isPending, onClick: () => x.mutate({ completedStatusIds: S }), children: i.completedSave })
+        T.isClosed ? `✓ ${T.name}` : T.name
+      ] }, T.id)) }),
+      /* @__PURE__ */ n(H, { disabled: x.isPending, onClick: () => x.mutate({ completedStatusIds: S }), children: l.completedSave })
     ] }) : null
   ] });
 }
-function cs(e) {
+function ds(e) {
   const t = ce();
   return pe({
     queryKey: ["sync"],
     queryFn: () => t.get(`${ne}/sync/status`),
     enabled: e,
     refetchInterval: (s) => {
-      var a;
-      return (a = s.state.data) != null && a.progress.running ? 3e3 : 6e4;
+      var r;
+      return (r = s.state.data) != null && r.progress.running ? 3e3 : 6e4;
     }
   });
 }
-function ds() {
+function us() {
   const e = re();
   return (t) => {
     if (!t) return e.syncNever;
@@ -3441,20 +3452,20 @@ function ds() {
     return s < 1 ? e.agoNow : s < 60 ? e.agoMinutes(s) : s < 60 * 24 ? e.agoHours(Math.floor(s / 60)) : e.agoDays(Math.floor(s / 1440));
   };
 }
-function us() {
-  var $;
-  const e = ce(), t = Be(), s = re(), a = ds(), r = cs(!0).data, l = !!(r != null && r.progress.running), h = ge(!1);
-  oe(() => {
-    if (h.current && !l)
-      for (const b of ["issues", "board", "tabCount"]) t.invalidateQueries({ queryKey: [b] });
-    h.current = l;
-  }, [l, t]);
+function ps() {
+  var N;
+  const e = ce(), t = Be(), s = re(), r = us(), a = ds(!0).data, i = !!(a != null && a.progress.running), f = ge(!1);
+  se(() => {
+    if (f.current && !i)
+      for (const v of ["issues", "board", "tabCount"]) t.invalidateQueries({ queryKey: [v] });
+    f.current = i;
+  }, [i, t]);
   const g = Pe({
     mutationFn: () => e.post(`${ne}/sync/run`, {}),
-    onSuccess: (b) => t.setQueryData(["sync"], b)
+    onSuccess: (v) => t.setQueryData(["sync"], v)
   });
-  if (!r) return null;
-  const R = Math.max(0, ...r.roots.map((b) => b.consecutiveFailures || 0)), v = (($ = r.roots.find((b) => b.lastError)) == null ? void 0 : $.lastError) ?? r.progress.error, A = R >= 3, d = r.progress, S = l ? d.phase === "journals" ? s.syncRunningJournals(d.done, d.total) : s.syncRunningIssues(d.done) : s.syncLast(a(r.syncedAt), r.issues);
+  if (!a) return null;
+  const $ = Math.max(0, ...a.roots.map((v) => v.consecutiveFailures || 0)), y = ((N = a.roots.find((v) => v.lastError)) == null ? void 0 : N.lastError) ?? a.progress.error, A = $ >= 3, d = a.progress, S = i ? d.phase === "journals" ? s.syncRunningJournals(d.done, d.total) : s.syncRunningIssues(d.done) : s.syncLast(r(a.syncedAt), a.issues);
   return /* @__PURE__ */ c(
     "div",
     {
@@ -3473,64 +3484,64 @@ function us() {
       },
       children: [
         /* @__PURE__ */ c("span", { children: [
-          l ? "⟳ " : "",
+          i ? "⟳ " : "",
           S
         ] }),
-        !l && r.journalsPending ? /* @__PURE__ */ n("span", { className: "text-muted", children: s.syncJournalsPending(r.journalsPending) }) : null,
-        v && !l ? /* @__PURE__ */ c("span", { children: [
+        !i && a.journalsPending ? /* @__PURE__ */ n("span", { className: "text-muted", children: s.syncJournalsPending(a.journalsPending) }) : null,
+        y && !i ? /* @__PURE__ */ c("span", { children: [
           "⚠ ",
-          s.syncFailed(s.errorFor(v) ?? v)
+          s.syncFailed(s.errorFor(y) ?? y)
         ] }) : null,
         g.error ? /* @__PURE__ */ c("span", { children: [
           "⚠ ",
-          be(g.error, s.errorFor, s.errorGeneric)
+          ve(g.error, s.errorFor, s.errorGeneric)
         ] }) : null,
         /* @__PURE__ */ n("span", { style: { flex: 1 } }),
-        /* @__PURE__ */ n(H, { type: "button", disabled: l || g.isPending, onClick: () => g.mutate(), children: s.syncNow })
+        /* @__PURE__ */ n(H, { type: "button", disabled: i || g.isPending, onClick: () => g.mutate(), children: s.syncNow })
       ]
     }
   );
 }
-const ps = new an({
+const ms = new an({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: !1, staleTime: 3e4 } }
 });
-function ms() {
-  var w, M, te, ie, we, xe, se;
-  const e = ce(), t = Be(), s = re(), [a, i] = F(kt), [r, l] = F(() => kt().tab || "board"), [h, g] = F(a.expr), [R, v] = F(a.expr), [A, d] = F(null), [S, $] = F(null), [b, x] = F(!1), [I, _] = F(!1), [X, U] = F(!1), N = ge(null), D = ge([]), B = (j) => {
-    i((W) => {
-      const me = { ...W, ...j };
+function hs() {
+  var w, M, te, ie, we, xe, oe;
+  const e = ce(), t = Be(), s = re(), [r, l] = F(kt), [a, i] = F(() => kt().tab || "board"), [f, g] = F(r.expr), [$, y] = F(r.expr), [A, d] = F(null), [S, N] = F(null), [v, x] = F(!1), [I, W] = F(!1), [X, U] = F(!1), j = ge(null), T = ge([]), B = (D) => {
+    l((_) => {
+      const me = { ..._, ...D };
       return Ct(me), me;
-    }), j.expr !== void 0 && g(j.expr);
-  }, E = (j) => {
-    g(j), i((W) => {
-      const me = { ...W, expr: j };
+    }), D.expr !== void 0 && g(D.expr);
+  }, E = (D) => {
+    g(D), l((_) => {
+      const me = { ..._, expr: D };
       return Ct(me), me;
     });
-  }, Z = Me(() => E(R.trim()), [R]);
-  oe(() => {
-    const j = setTimeout(() => {
-      R.trim() !== h && E(R.trim());
+  }, Z = Me(() => E($.trim()), [$]);
+  se(() => {
+    const D = setTimeout(() => {
+      $.trim() !== f && E($.trim());
     }, 400);
-    return () => clearTimeout(j);
-  }, [R]);
-  const V = (j) => {
-    l(j), j !== "settings" && B({ tab: j });
-  }, K = pe({ queryKey: ["settings"], queryFn: () => e.get(`${ne}/settings`) }), G = !!((w = K.data) != null && w.baseUrl) && !!((M = K.data) != null && M.apiKeySet), y = pe({
+    return () => clearTimeout(D);
+  }, [$]);
+  const V = (D) => {
+    i(D), D !== "settings" && B({ tab: D });
+  }, K = pe({ queryKey: ["settings"], queryFn: () => e.get(`${ne}/settings`) }), G = !!((w = K.data) != null && w.baseUrl) && !!((M = K.data) != null && M.apiKeySet), b = pe({
     queryKey: ["meta", (te = K.data) == null ? void 0 : te.baseUrl],
     queryFn: () => e.get(`${ne}/meta`),
     enabled: G,
     staleTime: 5 * 6e4
-  }), T = y.data, o = pe({
+  }), R = b.data, o = pe({
     queryKey: ["views"],
     queryFn: () => e.get(`${ne}/views`),
     enabled: G,
     staleTime: 3e4
   }), u = ae(() => {
-    const j = Ht(h);
-    return j ? T == null ? void 0 : T.projects.find((W) => W.identifier === j || String(W.id) === j) : void 0;
-  }, [T, h]), f = pe({
+    const D = Ht(f);
+    return D ? R == null ? void 0 : R.projects.find((_) => _.identifier === D || String(_.id) === D) : void 0;
+  }, [R, f]), h = pe({
     queryKey: ["options", u == null ? void 0 : u.identifier],
-    queryFn: () => e.get(`${ne}/options${ve({ project: u == null ? void 0 : u.identifier })}`),
+    queryFn: () => e.get(`${ne}/options${be({ project: u == null ? void 0 : u.identifier })}`),
     enabled: G && !!u,
     staleTime: 5 * 6e4
   }), m = pe({
@@ -3538,80 +3549,80 @@ function ms() {
     queryFn: () => e.get(`${ne}/members`),
     enabled: G && !u,
     staleTime: 5 * 6e4
-  }), k = u ? f.data : m.data && { members: m.data.members, versions: [], categories: [], customFields: [] }, L = (j) => {
-    v(j), E(j);
+  }), k = u ? h.data : m.data && { members: m.data.members, versions: [], categories: [], customFields: [] }, L = (D) => {
+    y(D), E(D);
   };
-  Fn((j) => {
-    L(j.expr ?? "");
-    const W = it(j.columns);
-    W && B({ columns: W }), j.tab ? V(j.tab) : W && V("list");
+  Bn((D) => {
+    L(D.expr ?? "");
+    const _ = lt(D.columns);
+    _ && B({ columns: _ }), D.tab ? V(D.tab) : _ && V("list");
   });
-  const p = Me((j) => {
-    const W = Xe(h, j);
-    v(W), E(W);
-  }, [h]), P = (j) => {
+  const p = Me((D) => {
+    const _ = Ze(f, D);
+    y(_), E(_);
+  }, [f]), P = (D) => {
     var me;
-    const W = $t(h, j);
-    E(W), v(W ? `${W} ${j}` : j), (me = N.current) == null || me.focus();
-  }, C = (j) => {
-    const W = $t(h, j);
-    v(W), E(W);
-  }, O = (j) => {
-    e.post(`${ne}/views`, { name: j, view: { expr: h, tab: r, sort: a.sort, ...a.columns ? { columns: a.columns } : {} } }).then(() => {
+    const _ = $t(f, D);
+    E(_), y(_ ? `${_} ${D}` : D), (me = j.current) == null || me.focus();
+  }, C = (D) => {
+    const _ = $t(f, D);
+    y(_), E(_);
+  }, O = (D) => {
+    e.post(`${ne}/views`, { name: D, view: { expr: f, tab: a, sort: r.sort, ...r.columns ? { columns: r.columns } : {} } }).then(() => {
       t.invalidateQueries({ queryKey: ["views"] });
     });
-  }, q = (j) => {
-    if (!j) {
-      v(""), E("");
+  }, q = (D) => {
+    if (!D) {
+      y(""), E("");
       return;
     }
-    const W = j.expr ?? "";
-    v(W), E(W), j.tab && V(j.tab), j.sort && B({ sort: j.sort }), B({ columns: it(j.columns) });
-  }, J = (j) => {
-    e.post(`${ne}/views/delete`, { name: j }).then(() => t.invalidateQueries({ queryKey: ["views"] }));
-  }, Y = Me((j) => $(j), []), ee = Me((j) => {
-    D.current = j;
+    const _ = D.expr ?? "";
+    y(_), E(_), D.tab && V(D.tab), D.sort && B({ sort: D.sort }), B({ columns: lt(D.columns) });
+  }, J = (D) => {
+    e.post(`${ne}/views/delete`, { name: D }).then(() => t.invalidateQueries({ queryKey: ["views"] }));
+  }, Y = Me((D) => N(D), []), ee = Me((D) => {
+    T.current = D;
   }, []);
-  oe(() => {
-    const j = (W) => {
+  se(() => {
+    const D = (_) => {
       var ft, yt, bt;
-      const me = W.target, Xt = /^(INPUT|TEXTAREA|SELECT)$/.test(me.tagName) || me.isContentEditable;
-      if (W.key === "Escape") {
-        b ? x(!1) : A != null ? d(null) : (ft = document.activeElement) == null || ft.blur();
+      const me = _.target, Xt = /^(INPUT|TEXTAREA|SELECT)$/.test(me.tagName) || me.isContentEditable;
+      if (_.key === "Escape") {
+        v ? x(!1) : A != null ? d(null) : (ft = document.activeElement) == null || ft.blur();
         return;
       }
       if (!Xt)
-        if (W.key === "/")
-          W.preventDefault(), (yt = N.current) == null || yt.focus();
-        else if (W.key === "b" || W.key === "B")
-          V(r === "board" ? "list" : "board");
-        else if (W.key === "j" || W.key === "J" || W.key === "k" || W.key === "K") {
-          const he = D.current;
+        if (_.key === "/")
+          _.preventDefault(), (yt = j.current) == null || yt.focus();
+        else if (_.key === "b" || _.key === "B")
+          V(a === "board" ? "list" : "board");
+        else if (_.key === "j" || _.key === "J" || _.key === "k" || _.key === "K") {
+          const he = T.current;
           if (!he.length) return;
-          const Zt = W.key.toLowerCase() === "j" ? 1 : -1, en = A == null ? -1 : he.indexOf(A), vt = he[Math.min(he.length - 1, Math.max(0, en + Zt))];
+          const Zt = _.key.toLowerCase() === "j" ? 1 : -1, en = A == null ? -1 : he.indexOf(A), vt = he[Math.min(he.length - 1, Math.max(0, en + Zt))];
           vt != null && d(vt);
-        } else W.key === "f" || W.key === "F" ? (W.preventDefault(), (bt = N.current) == null || bt.focus(), v((he) => he.endsWith(" ") || !he ? he : `${he} `)) : W.key === "?" && x((he) => !he);
+        } else _.key === "f" || _.key === "F" ? (_.preventDefault(), (bt = j.current) == null || bt.focus(), y((he) => he.endsWith(" ") || !he ? he : `${he} `)) : _.key === "?" && x((he) => !he);
     };
-    return window.addEventListener("keydown", j), () => window.removeEventListener("keydown", j);
-  }, [r, A, b]);
-  const le = !K.isLoading && (!G || ht(y.error) === "not_configured"), de = (j) => be(j, s.errorFor, s.errorGeneric), z = !!K.data && (K.data.syncRoots ?? []).length === 0;
+    return window.addEventListener("keydown", D), () => window.removeEventListener("keydown", D);
+  }, [a, A, v]);
+  const le = !K.isLoading && (!G || et(b.error) === "not_configured"), de = (D) => ve(D, s.errorFor, s.errorGeneric), z = !!K.data && (K.data.syncRoots ?? []).length === 0;
   return /* @__PURE__ */ c(Ce, { children: [
     /* @__PURE__ */ n(
       on,
       {
         title: s.appTitle,
-        subtitle: T ? `${s.appSubtitle} · ${T.user.name} @ ${T.baseUrl}` : s.appSubtitle,
+        subtitle: R ? `${s.appSubtitle} · ${R.user.name} @ ${R.baseUrl}` : s.appSubtitle,
         actions: /* @__PURE__ */ c("div", { className: "flex items-center gap-2", children: [
-          /* @__PURE__ */ n(H, { type: "button", primary: X, onClick: () => U((j) => !j), children: s.chatToggle }),
-          /* @__PURE__ */ n(H, { type: "button", primary: r === "settings", "aria-pressed": r === "settings", onClick: () => V(r === "settings" ? a.tab || "board" : "settings"), children: s.settingsBtn })
+          /* @__PURE__ */ n(H, { type: "button", primary: X, onClick: () => U((D) => !D), children: s.chatToggle }),
+          /* @__PURE__ */ n(H, { type: "button", primary: a === "settings", "aria-pressed": a === "settings", onClick: () => V(a === "settings" ? r.tab || "board" : "settings"), children: s.settingsBtn })
         ] })
       }
     ),
     /* @__PURE__ */ c("div", { className: "px-6 pb-8 overflow-y-auto flex-1 min-h-0", children: [
-      /* @__PURE__ */ n(Jn, { value: r === "settings" ? null : r, onChange: V }),
+      /* @__PURE__ */ n(Qn, { value: a === "settings" ? null : a, onChange: V }),
       K.error ? /* @__PURE__ */ n(ye, { message: de(K.error) }) : null,
-      r === "settings" ? /* @__PURE__ */ n(ls, { settings: K.data, meta: T }) : le ? /* @__PURE__ */ n(
-        Ge,
+      a === "settings" ? /* @__PURE__ */ n(cs, { settings: K.data, meta: R }) : le ? /* @__PURE__ */ n(
+        Je,
         {
           icon: "🔌",
           title: s.settingsNotConfigured,
@@ -3619,7 +3630,7 @@ function ms() {
           action: /* @__PURE__ */ n(H, { primary: !0, onClick: () => V("settings"), children: s.openSettings })
         }
       ) : z ? /* @__PURE__ */ n(
-        Ge,
+        Je,
         {
           icon: "🗂",
           title: s.syncNone,
@@ -3627,38 +3638,38 @@ function ms() {
           action: /* @__PURE__ */ n(H, { primary: !0, onClick: () => V("settings"), children: s.syncOpenSettings })
         }
       ) : /* @__PURE__ */ c(Ce, { children: [
-        y.error ? /* @__PURE__ */ n(ye, { message: de(y.error) }) : null,
-        /* @__PURE__ */ n(us, {}),
+        b.error ? /* @__PURE__ */ n(ye, { message: de(b.error) }) : null,
+        /* @__PURE__ */ n(ps, {}),
         /* @__PURE__ */ n(
-          ss,
+          os,
           {
-            expr: h,
+            expr: f,
             setExpr: L,
-            meta: T,
+            meta: R,
             members: (k == null ? void 0 : k.members) ?? [],
             views: ((ie = o.data) == null ? void 0 : ie.views) ?? [],
             onApplyView: q,
             onSaveView: O,
             advancedOpen: I,
-            onToggleAdvanced: () => _((j) => !j)
+            onToggleAdvanced: () => W((D) => !D)
           }
         ),
-        r === "board" ? /* @__PURE__ */ n(
-          os,
+        a === "board" ? /* @__PURE__ */ n(
+          rs,
           {
             project: (u == null ? void 0 : u.identifier) ?? null,
-            versions: u ? ((we = f.data) == null ? void 0 : we.versions) ?? [] : [],
-            expr: h,
+            versions: u ? ((we = h.data) == null ? void 0 : we.versions) ?? [] : [],
+            expr: f,
             setExpr: L
           }
         ) : null,
         I ? /* @__PURE__ */ n(
-          as,
+          is,
           {
-            draft: R,
-            setDraft: v,
+            draft: $,
+            setDraft: y,
             onSubmit: Z,
-            meta: T,
+            meta: R,
             options: k,
             chips: (S == null ? void 0 : S.chips) ?? [],
             errors: (S == null ? void 0 : S.errors) ?? [],
@@ -3668,64 +3679,64 @@ function ms() {
             onApplyView: q,
             onSaveView: O,
             onDeleteView: J,
-            inputRef: N
+            inputRef: j
           }
         ) : null,
         (S == null ? void 0 : S.note) === "partial" || (S == null ? void 0 : S.note) === "partial_negation" ? /* @__PURE__ */ n("p", { className: "text-sm text-muted", style: { marginBottom: 8 }, children: s.partialNote }) : null,
         /* @__PURE__ */ c("div", { style: { display: "flex", gap: 12, alignItems: "flex-start" }, children: [
-          /* @__PURE__ */ n("div", { style: { flex: "1 1 auto", minWidth: 0 }, children: r === "board" ? /* @__PURE__ */ n(
-            _n,
+          /* @__PURE__ */ n("div", { style: { flex: "1 1 auto", minWidth: 0 }, children: a === "board" ? /* @__PURE__ */ n(
+            Kn,
             {
-              expr: h,
-              sort: a.sort,
+              expr: f,
+              sort: r.sort,
               selectedId: A,
               onSelect: d,
               onAddToken: p,
               onVisible: ee,
               onResult: Y,
-              meta: T,
-              stageMap: ((se = K.data) == null ? void 0 : se.kanbanStages) ?? {}
+              meta: R,
+              stageMap: ((oe = K.data) == null ? void 0 : oe.kanbanStages) ?? {}
             }
-          ) : r === "wbs" ? /* @__PURE__ */ n(
-            Gn,
+          ) : a === "wbs" ? /* @__PURE__ */ n(
+            Jn,
             {
-              expr: h,
+              expr: f,
               selectedId: A,
               onSelect: d,
               onVisible: ee,
               onResult: Y
             }
           ) : /* @__PURE__ */ n(
-            Hn,
+            _n,
             {
-              expr: h,
-              sort: a.sort,
-              onSort: (j) => B({ sort: j }),
+              expr: f,
+              sort: r.sort,
+              onSort: (D) => B({ sort: D }),
               selectedId: A,
               onSelect: d,
               onVisible: ee,
               onResult: Y,
-              showAuthor: _t(h) === "mine",
-              columns: a.columns,
-              onColumns: (j) => B({ columns: j }),
-              onSetFilter: (j, W) => L($e(h, j, W))
+              showAuthor: Wt(f) === "mine",
+              columns: r.columns,
+              onColumns: (D) => B({ columns: D }),
+              onSetFilter: (D, _) => L($e(f, D, _))
             }
           ) }),
           A != null ? /* @__PURE__ */ n(
             En,
             {
               id: A,
-              user: T == null ? void 0 : T.user,
+              user: R == null ? void 0 : R.user,
               onClose: () => d(null),
-              onOpenIssue: (j) => d(j)
+              onOpenIssue: (D) => d(D)
             },
             A
           ) : null,
-          X ? /* @__PURE__ */ n(Bn, { onClose: () => U(!1) }) : null
+          X ? /* @__PURE__ */ n(Mn, { onClose: () => U(!1) }) : null
         ] })
       ] })
     ] }),
-    b ? /* @__PURE__ */ n(
+    v ? /* @__PURE__ */ n(
       "div",
       {
         role: "dialog",
@@ -3742,18 +3753,18 @@ function ms() {
         onClick: () => x(!1),
         children: /* @__PURE__ */ c("div", { style: { background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, padding: 20, maxWidth: 420 }, children: [
           /* @__PURE__ */ n("h3", { style: { marginTop: 0 }, children: s.helpTitle }),
-          /* @__PURE__ */ n("table", { style: { fontSize: 13, borderCollapse: "collapse" }, children: /* @__PURE__ */ n("tbody", { children: s.shortcuts.map(([j, W]) => /* @__PURE__ */ c("tr", { children: [
-            /* @__PURE__ */ n("td", { style: { padding: "3px 12px 3px 0", fontFamily: "monospace" }, children: j }),
-            /* @__PURE__ */ n("td", { style: { padding: 3 }, children: W })
-          ] }, j)) }) })
+          /* @__PURE__ */ n("table", { style: { fontSize: 13, borderCollapse: "collapse" }, children: /* @__PURE__ */ n("tbody", { children: s.shortcuts.map(([D, _]) => /* @__PURE__ */ c("tr", { children: [
+            /* @__PURE__ */ n("td", { style: { padding: "3px 12px 3px 0", fontFamily: "monospace" }, children: D }),
+            /* @__PURE__ */ n("td", { style: { padding: 3 }, children: _ })
+          ] }, D)) }) })
         ] })
       }
     ) : null
   ] });
 }
-function vs() {
-  return /* @__PURE__ */ n(ln, { client: ps, children: /* @__PURE__ */ n(ms, {}) });
+function ws() {
+  return /* @__PURE__ */ n(ln, { client: ms, children: /* @__PURE__ */ n(hs, {}) });
 }
 export {
-  vs as default
+  ws as default
 };

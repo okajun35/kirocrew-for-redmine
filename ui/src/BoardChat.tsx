@@ -5,7 +5,12 @@ import { ChatEmbed, useAppApi } from '@kirocrew/app-sdk'
 import { Btn, ErrorNotice } from '@kirocrew/app-sdk/ui'
 import { useEffect, useRef, useState } from 'react'
 import { useStrings } from './strings'
-import { API } from './util'
+import { API, errCode, qs } from './util'
+
+const errStatus = (e: unknown): number | null => {
+  const st = (e as { status?: unknown })?.status
+  return typeof st === 'number' ? st : null
+}
 
 const AGENT = 'redmine-board-assistant'
 const SLOT_KEY = 'redmine-board:chat-slot'
@@ -52,7 +57,31 @@ export default function BoardChat({ onClose }: { onClose: () => void }) {
   const api = useAppApi()
   const S = useStrings()
   const [slot, setSlot] = useState<string | null>(() => localStorage.getItem(SLOT_KEY))
+  // 前に保存した会話がまだゲートウェイにあるかを確かめてから出す。
+  // 閉じられた・消えた会話をそのまま開くと「このセッションのメッセージを読み込めませんでした」になるため
+  const [checked, setChecked] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!slot || checked === slot) return
+    let alive = true
+    api
+      .get(`/api/chat/slots/${encodeURIComponent(slot)}${qs({ limit: 1 })}`)
+      .then(() => alive && setChecked(slot))
+      .catch((e) => {
+        if (!alive) return
+        if (errStatus(e) === 404 || errCode(e) === 'slot_not_found') {
+          // 無くなっていたら新しい会話を作り直す
+          localStorage.removeItem(SLOT_KEY)
+          setSlot(null)
+        } else {
+          setChecked(slot) // 一時的な失敗は ChatEmbed に任せる（再試行ボタンがある）
+        }
+      })
+    return () => {
+      alive = false
+    }
+  }, [api, slot, checked])
 
   useEffect(() => {
     if (slot) return
@@ -62,6 +91,7 @@ export default function BoardChat({ onClose }: { onClose: () => void }) {
         const key = String(row.key ?? row.slot ?? row.name ?? '')
         if (!key) throw new Error('no slot key in response')
         localStorage.setItem(SLOT_KEY, key)
+        setChecked(key)
         setSlot(key)
       })
       .catch((e) => setErr(String(e?.message ?? e)))
@@ -89,7 +119,7 @@ export default function BoardChat({ onClose }: { onClose: () => void }) {
       </div>
       {err ? <ErrorNotice message={err} /> : null}
       <div style={{ flex: 1, minHeight: 0 }}>
-        {slot ? (
+        {slot && checked === slot ? (
           <ChatEmbed
             slotKey={slot}
             agent={AGENT}
