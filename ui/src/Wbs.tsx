@@ -3,7 +3,7 @@ import { Btn, EmptyState, ErrorNotice, SegmentedControl } from '@kirocrew/app-sd
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useStrings } from './strings'
-import type { ResultMeta, WbsGroup, WbsNode, WbsResult, WbsRollup } from './types'
+import type { ResultMeta, WbsGroup, WbsHealth, WbsNode, WbsResult, WbsRollup } from './types'
 import { API, box, errMessage, qs, shortProjectNames } from './util'
 
 type Scale = 'fit' | 'month' | 'week'
@@ -17,6 +17,18 @@ const SUBJECT_MIN = 200
 const SUBJECT_MAX = 900
 const clampSubject = (w: number) => Math.round(Math.min(SUBJECT_MAX, Math.max(SUBJECT_MIN, w)))
 const DAY = 86_400_000
+// 時間軸は少なくとも今日からこの日数先まで出す（先の予定を置く場所）
+const FUTURE_DAYS = 30
+
+/** 5 段階の色。凡例・棒・件名の前の点で同じ色を使う */
+export const HEALTH_ORDER: WbsHealth[] = ['overdue', 'behind', 'ontrack', 'planned', 'done']
+export const HEALTH_COLOR: Record<WbsHealth, string> = {
+  overdue: '#dc2626',
+  behind: '#f59e0b',
+  ontrack: '#16a34a',
+  planned: '#60a5fa',
+  done: '#9ca3af',
+}
 
 type Prefs = { group: WbsGroup; scale: Scale; subjectWidth: number; barLabels: boolean }
 
@@ -141,7 +153,7 @@ export default function Wbs({
     const r = data?.range
     const today = data?.today ? dayNo(data.today) : Math.floor(Date.now() / DAY)
     const a = Math.min(r?.start ? dayNo(r.start) : today, today) - 3
-    const b = Math.max(r?.end ? dayNo(r.end) : today, today) + 7
+    const b = Math.max(r?.end ? dayNo(r.end) : today, today + FUTURE_DAYS) + 7
     const days = Math.max(14, b - a)
     const visible = Math.max(240, boxWidth - leftWidth - 2)
     const px = scale === 'week' ? 18 : scale === 'month' ? 4 : Math.min(18, Math.max(0.6, visible / days))
@@ -159,6 +171,16 @@ export default function Wbs({
     }
     return { start: a, px, width: Math.ceil(days * px), today: (today - a) * px, months, weeks }
   }, [data, scale, boxWidth, leftWidth])
+
+  const healthBreakdown = (ru: WbsRollup) => {
+    const parts = HEALTH_ORDER.filter((h) => ru.healthCounts?.[h]).map((h) => `${S.wbsHealth[h]} ${ru.healthCounts[h]}`)
+    return parts.length ? `（${parts.join('、')}）` : ''
+  }
+  const totals = useMemo(() => {
+    const t: Record<WbsHealth, number> = { done: 0, planned: 0, ontrack: 0, behind: 0, overdue: 0 }
+    for (const g of data?.groups ?? []) for (const h of HEALTH_ORDER) t[h] += g.rollup.healthCounts?.[h] ?? 0
+    return t
+  }, [data])
 
   const toggle = (key: string) =>
     setClosed((prev) => {
@@ -179,8 +201,11 @@ export default function Wbs({
     padding: '0 6px', ...extra,
   })
 
-  const bar = (start: string | null | undefined, due: string | null | undefined, pct: number, opts: { summary: boolean; done: boolean; overdue: boolean }) => {
-    const color = opts.done ? 'var(--muted, #999)' : opts.overdue ? 'var(--err, #d33)' : 'var(--accent, #3b82f6)'
+  const bar = (
+    start: string | null | undefined, due: string | null | undefined, pct: number,
+    opts: { summary: boolean; health: WbsHealth; expected: number | null },
+  ) => {
+    const color = HEALTH_COLOR[opts.health]
     if (!start && !due) return null
     if (!start || !due || start > due) {
       // 片方だけ（または逆転）: その日に菱形
@@ -197,11 +222,15 @@ export default function Wbs({
         style={{
           position: 'absolute', left, top: (ROW - h) / 2, width, height: h,
           borderRadius: opts.summary ? 2 : 3, overflow: 'hidden',
-          background: opts.summary ? 'color-mix(in srgb, var(--fg, #222) 25%, transparent)' : `color-mix(in srgb, ${color} 30%, transparent)`,
-          outline: opts.overdue ? `1px solid ${color}` : undefined,
+          background: `color-mix(in srgb, ${color} ${opts.summary ? 35 : 28}%, transparent)`,
+          outline: opts.health === 'overdue' ? `1px solid ${color}` : undefined,
         }}
       >
-        <div style={{ width: `${Math.min(100, Math.max(0, pct))}%`, height: '100%', background: opts.summary ? 'var(--fg, #222)' : color, opacity: opts.summary ? 0.7 : 1 }} />
+        <div style={{ width: `${Math.min(100, Math.max(0, pct))}%`, height: '100%', background: color, opacity: opts.summary ? 0.85 : 1 }} />
+        {opts.expected != null && opts.health !== 'done' && opts.health !== 'planned' ? (
+          // 今日までに進んでいるべき位置（ここより塗りが短ければ遅れ）
+          <div style={{ position: 'absolute', top: 0, bottom: 0, left: `calc(${opts.expected}% - 1px)`, width: 2, background: 'var(--fg, #222)', opacity: 0.55 }} />
+        ) : null}
       </div>
     )
   }
@@ -290,6 +319,26 @@ export default function Wbs({
         <span className="text-sm" style={{ fontWeight: 600 }}>{S.wbsSummary(data.total, data.nodes)}</span>
         {q.isFetching ? <span className="text-sm text-muted">…</span> : null}
       </div>
+      <div role="list" aria-label={S.wbsLegend} className="flex items-center gap-2" style={{ flexWrap: 'wrap', margin: '0 0 6px', fontSize: 12 }}>
+        <span className="text-muted">{S.wbsLegend}</span>
+        {HEALTH_ORDER.map((h) => (
+          <span
+            key={h}
+            role="listitem"
+            title={S.wbsHealthRule[h]}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 12 }}
+          >
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: HEALTH_COLOR[h] }} />
+            <span>{S.wbsHealth[h]}</span>
+            <span className="text-muted">{totals[h]}</span>
+          </span>
+        ))}
+        <span className="text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ width: 2, height: 12, background: 'var(--fg, #222)', opacity: 0.55 }} />
+          {S.wbsExpectedMark}
+        </span>
+      </div>
+      <p className="text-muted" style={{ margin: '0 0 6px', fontSize: 11 }}>{S.wbsHealthNote}</p>
       <p className="text-sm text-muted" style={{ margin: '0 0 8px', fontSize: 12 }}>{S.wbsHint}</p>
       {data.truncated ? <p className="text-sm text-muted" style={{ margin: '0 0 8px' }}>{S.wbsTruncated(data.total)}</p> : null}
       {!rows.length ? (
@@ -333,12 +382,14 @@ export default function Wbs({
               const start = ru ? ru.start : n!.startDate
               const due = ru ? ru.due : n!.dueDate
               const pct = ru ? ru.doneRatio : n!.status.isClosed ? 100 : n!.doneRatio ?? 0
-              const done = ru ? ru.closed === ru.leaves : n!.status.isClosed
-              const overdue = ru ? ru.overdue : !!(n!.dueDate && data.today && n!.dueDate < data.today && !n!.status.isClosed)
+              const health: WbsHealth = ru ? ru.health : n!.health
+              const expected = ru ? ru.expectedRatio : n!.expectedRatio
+              // 期日の文字を赤くするのは、その日付自体が過ぎているときだけ（親の色は子の一番悪いもの）
+              const overdue = !!(due && data.today && due < data.today && health !== 'done')
               const selected = n != null && n.id === selectedId
               const title = isGroup
-                ? `${r.label}\n${md(start, year)} – ${md(due, year)} · ${pct}% · ${S.wbsCount(ru!.closed, ru!.leaves)}`
-                : `#${n!.id} ${n!.subject}\n${md(start, year)} – ${md(due, year)} · ${pct}% · ${n!.status.name}${n!.matched ? '' : `\n${S.wbsContext}`}`
+                ? `${r.label}\n${md(start, year)} – ${md(due, year)} · ${pct}% · ${S.wbsCount(ru!.closed, ru!.leaves)}\n${S.wbsHealth[health]}${healthBreakdown(ru!)}`
+                : `#${n!.id} ${n!.subject}\n${md(start, year)} – ${md(due, year)} · ${pct}% · ${n!.status.name}\n${S.wbsHealth[health]}${expected != null && health !== 'done' && health !== 'planned' ? ` · ${S.wbsExpected(expected)}` : ''}${n!.matched ? '' : `\n${S.wbsContext}`}`
               return (
                 <div
                   key={r.key}
@@ -364,6 +415,10 @@ export default function Wbs({
                       >
                         {r.hasKids ? (closed.has(r.key) ? '▸' : '▾') : ''}
                       </span>
+                      <span
+                        aria-label={S.wbsHealth[health]}
+                        style={{ width: 8, height: 8, flex: '0 0 8px', borderRadius: '50%', background: HEALTH_COLOR[health] }}
+                      />
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {isGroup ? r.label : (
                           <>
@@ -387,7 +442,7 @@ export default function Wbs({
                   </div>
                   <div style={{ position: 'relative', width: axis.width, flex: `0 0 ${axis.width}px`, overflow: 'hidden', opacity: n && !n.matched ? 0.55 : 1 }}>
                     {grid}
-                    {bar(start, due, pct, { summary: !!ru, done, overdue })}
+                    {bar(start, due, pct, { summary: !!ru, health, expected })}
                     {barLabels && n && (start || due) ? (() => {
                       // 棒の右に件名。右に入らなければ棒の左に出す。左の列で切れた件名もここで読める
                       const span = !!(start && due && start <= due)

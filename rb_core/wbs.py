@@ -14,6 +14,42 @@
 import datetime as dt
 import json
 
+# 進み具合の 5 段階（悪いほど大きい）。親とグループには子の中で一番悪いものを付ける
+HEALTH = ("done", "planned", "ontrack", "behind", "overdue")
+# 「順調」とみなす、予定の進み具合からの遅れの許容（ポイント）
+BEHIND_TOLERANCE = 10
+
+
+def expected_ratio(start, due, today):
+    """開始日〜期日のうち今日までに過ぎた割合（%）。日付が揃わなければ None。両端の日を含めて数える。"""
+    if not start or not due or start > due:
+        return None
+    s, d, t = (dt.date.fromisoformat(v) for v in (start, due, today))
+    total = (d - s).days + 1
+    passed = (t - s).days + 1
+    return max(0, min(100, round(passed * 100 / total)))
+
+
+def health_of(closed, done_ratio, start, due, today):
+    """1 件の状態: done（完了）/ planned（開始前）/ ontrack（順調）/ behind（遅れ気味）/ overdue（期日超過）。
+
+    Redmine のガントの判定（完了 → 期日超過 → ペース）に合わせる。期日の無いチケットは遅れと判定できないので順調とする。
+    """
+    if closed:
+        return "done"
+    if start and start > today:
+        return "planned"
+    if due and due < today:
+        return "overdue"
+    exp = expected_ratio(start, due, today)
+    if exp is not None and int(done_ratio or 0) < exp - BEHIND_TOLERANCE:
+        return "behind"
+    return "ontrack"
+
+
+def _worst(healths):
+    return max(healths, key=HEALTH.index) if healths else "ontrack"
+
 from . import index, local, query as qmod, settings
 
 GROUPS = ("none", "project", "category", "version", "assignee")
@@ -56,7 +92,9 @@ def _rollup(n, today):
         pct = 100 if closed else int(n.get("doneRatio") or 0)
         est = n.get("estimatedHours")
         n["rollup"] = None
-        return [(pct, est, closed)], n.get("startDate"), n.get("dueDate")
+        n["expectedRatio"] = expected_ratio(n.get("startDate"), n.get("dueDate"), today)
+        n["health"] = health_of(closed, n.get("doneRatio"), n.get("startDate"), n.get("dueDate"), today)
+        return [(pct, est, closed, n["health"])], n.get("startDate"), n.get("dueDate")
     leaves, starts, dues = [], [n.get("startDate")], [n.get("dueDate")]
     for c in n["children"]:
         lv, s, d = _rollup(c, today)
@@ -64,22 +102,31 @@ def _rollup(n, today):
         starts.append(s)
         dues.append(d)
     n["rollup"] = _summary(leaves, starts, dues, today)
+    n["expectedRatio"] = n["rollup"]["expectedRatio"]
+    n["health"] = n["rollup"]["health"]
     return leaves, n["rollup"]["start"], n["rollup"]["due"]
 
 
 def _summary(leaves, starts, dues, today):
     starts = [s for s in starts if s]
     dues = [d for d in dues if d]
-    ests = [e for _, e, _ in leaves]
+    ests = [lf[1] for lf in leaves]
     if leaves and all(isinstance(e, (int, float)) and e > 0 for e in ests):
         total = sum(ests)
-        pct = sum(p * e for (p, e, _) in leaves) / total
+        pct = sum(lf[0] * lf[1] for lf in leaves) / total
     else:
-        pct = sum(p for p, _, _ in leaves) / len(leaves) if leaves else 0
-    closed = sum(1 for _, _, c in leaves if c)
+        pct = sum(lf[0] for lf in leaves) / len(leaves) if leaves else 0
+    closed = sum(1 for lf in leaves if lf[2])
     due = max(dues) if dues else None
+    start = min(starts) if starts else None
+    counts = {h: 0 for h in HEALTH}
+    for lf in leaves:
+        counts[lf[3]] += 1
     return {
-        "start": min(starts) if starts else None,
+        "start": start,
+        "expectedRatio": expected_ratio(start, due, today),
+        "health": _worst([lf[3] for lf in leaves]),
+        "healthCounts": counts,
         "due": due,
         "doneRatio": round(pct),
         "leaves": len(leaves),

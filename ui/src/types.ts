@@ -92,9 +92,15 @@ export interface SearchResult extends ResultMeta {
 
 export type WbsGroup = 'none' | 'project' | 'category' | 'version' | 'assignee'
 
+/** 進み具合の 5 段階（rb_core/wbs.py の HEALTH と同じ） */
+export type WbsHealth = 'done' | 'planned' | 'ontrack' | 'behind' | 'overdue'
+
 export interface WbsRollup {
   start: string | null
   due: string | null
+  expectedRatio: number | null
+  health: WbsHealth
+  healthCounts: Record<WbsHealth, number>
   doneRatio: number
   leaves: number
   closed: number
@@ -104,6 +110,9 @@ export interface WbsRollup {
 
 export interface WbsNode extends IssueSummary {
   estimatedHours: number | null
+  /** 開始日〜期日のうち今日までに過ぎた割合（%） */
+  expectedRatio: number | null
+  health: WbsHealth
   /** 検索式に合ったチケットなら true。祖先・子孫として足したものは false */
   matched: boolean
   /** 子を持つ行だけ。子からの積み上げ */
