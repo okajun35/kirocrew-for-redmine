@@ -75,6 +75,9 @@ export default function ProjectPicker({
   const rootRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  // キーボードで動かしたときだけ、選択中の行が見えるようにスクロールする
+  const keyNav = useRef(false)
+  const [listMax, setListMax] = useState(360)
 
   const tree = useMemo(() => {
     const byId = new Map(projects.map((p) => [p.id, p]))
@@ -156,14 +159,37 @@ export default function ProjectPicker({
     setQ('')
     setHi(0)
     setTimeout(() => searchRef.current?.focus(), 0)
+    // 一覧の高さを、ボタンの下から見えている範囲の下端までに収める（検索欄と下の欄の分を引く）
+    const fit = () => {
+      const btn = rootRef.current?.getBoundingClientRect()
+      if (!btn) return
+      let bottom = window.innerHeight
+      for (let el = rootRef.current?.parentElement; el; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY
+        if (oy === 'auto' || oy === 'scroll' || oy === 'hidden') {
+          bottom = Math.min(bottom, el.getBoundingClientRect().bottom)
+          break
+        }
+      }
+      setListMax(Math.max(160, Math.min(480, bottom - btn.bottom - 4 - 110)))
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    // 選択中のプロジェクトを最初から見せる
+    setTimeout(() => listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' }), 0)
     const onDown = (e: MouseEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      window.removeEventListener('resize', fit)
+    }
   }, [open])
 
   useEffect(() => {
+    if (!keyNav.current) return
+    keyNav.current = false
     listRef.current?.querySelector(`[data-row="${selectable[hi]}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [hi]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -189,9 +215,11 @@ export default function ProjectPicker({
     const r = rows[selectable[hi]]
     if (e.key === 'ArrowDown') {
       e.preventDefault()
+      keyNav.current = true
       setHi((h) => Math.min(selectable.length - 1, h + 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
+      keyNav.current = true
       setHi((h) => Math.max(0, h - 1))
     } else if (e.key === 'Enter') {
       e.preventDefault()
@@ -258,7 +286,7 @@ export default function ProjectPicker({
               }}
             />
           </div>
-          <ul ref={listRef} role="listbox" style={{ listStyle: 'none', margin: 0, padding: 4, maxHeight: 360, overflowY: 'auto' }}>
+          <ul ref={listRef} role="listbox" style={{ listStyle: 'none', margin: 0, padding: 4, maxHeight: listMax, overflowY: 'auto', overscrollBehavior: 'contain' }}>
             {rows.map((r, i) => {
               if (r.kind === 'header') {
                 return (
