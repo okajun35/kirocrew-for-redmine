@@ -65,6 +65,36 @@ function md(v: string | null | undefined, year: string): string {
   return `${y === year ? '' : `${y.slice(2)}/`}${+m}/${+d}`
 }
 
+/** backend が health を返さない（古い版）ときに、同じ規則で画面側で決める。rb_core/wbs.py の health_of と同じ */
+function healthOf(closed: boolean, doneRatio: number | null | undefined, start: string | null | undefined, due: string | null | undefined, today: string): WbsHealth {
+  if (closed) return 'done'
+  if (start && start > today) return 'planned'
+  if (due && due < today) return 'overdue'
+  const exp = expectedOf(start, due, today)
+  if (exp != null && (doneRatio ?? 0) < exp - 10) return 'behind'
+  return 'ontrack'
+}
+
+function expectedOf(start: string | null | undefined, due: string | null | undefined, today: string): number | null {
+  if (!start || !due || start > due) return null
+  const total = dayNo(due) - dayNo(start) + 1
+  const passed = dayNo(today) - dayNo(start) + 1
+  return Math.max(0, Math.min(100, Math.round((passed * 100) / total)))
+}
+
+const RANK: WbsHealth[] = ['done', 'planned', 'ontrack', 'behind', 'overdue']
+/** 子の中で一番悪い状態（backend が返さないとき用） */
+function worstOf(nodes: WbsNode[], today: string): WbsHealth {
+  let w: WbsHealth = 'done'
+  const walk = (n: WbsNode) => {
+    if (n.children.length) return n.children.forEach(walk)
+    const h = n.health ?? healthOf(n.status.isClosed, n.doneRatio, n.startDate, n.dueDate, today)
+    if (RANK.indexOf(h) > RANK.indexOf(w)) w = h
+  }
+  nodes.forEach(walk)
+  return w
+}
+
 type Row =
   | { kind: 'group'; key: string; depth: 0; label: string; rollup: WbsRollup; hasKids: boolean }
   | { kind: 'issue'; key: string; depth: number; node: WbsNode; hasKids: boolean }
@@ -178,7 +208,12 @@ export default function Wbs({
   }
   const totals = useMemo(() => {
     const t: Record<WbsHealth, number> = { done: 0, planned: 0, ontrack: 0, behind: 0, overdue: 0 }
-    for (const g of data?.groups ?? []) for (const h of HEALTH_ORDER) t[h] += g.rollup.healthCounts?.[h] ?? 0
+    const today = data?.today ?? ''
+    const leaf = (n: WbsNode) => {
+      if (n.children.length) n.children.forEach(leaf)
+      else t[n.health ?? healthOf(n.status.isClosed, n.doneRatio, n.startDate, n.dueDate, today)] += 1
+    }
+    for (const g of data?.groups ?? []) g.children.forEach(leaf)
     return t
   }, [data])
 
@@ -205,7 +240,7 @@ export default function Wbs({
     start: string | null | undefined, due: string | null | undefined, pct: number,
     opts: { summary: boolean; health: WbsHealth; expected: number | null },
   ) => {
-    const color = HEALTH_COLOR[opts.health]
+    const color = HEALTH_COLOR[opts.health] ?? HEALTH_COLOR.ontrack
     if (!start && !due) return null
     if (!start || !due || start > due) {
       // 片方だけ（または逆転）: その日に菱形
@@ -382,8 +417,13 @@ export default function Wbs({
               const start = ru ? ru.start : n!.startDate
               const due = ru ? ru.due : n!.dueDate
               const pct = ru ? ru.doneRatio : n!.status.isClosed ? 100 : n!.doneRatio ?? 0
-              const health: WbsHealth = ru ? ru.health : n!.health
-              const expected = ru ? ru.expectedRatio : n!.expectedRatio
+              const today = data.today
+              const health: WbsHealth =
+                (ru ? ru.health : n!.health) ??
+                (n
+                  ? n.children.length ? worstOf(n.children, today) : healthOf(n.status.isClosed, n.doneRatio, start, due, today)
+                  : worstOf(data.groups.find((g) => g.key === r.key)?.children ?? [], today))
+              const expected = (ru ? ru.expectedRatio : n!.expectedRatio) ?? expectedOf(start, due, today)
               // 期日の文字を赤くするのは、その日付自体が過ぎているときだけ（親の色は子の一番悪いもの）
               const overdue = !!(due && data.today && due < data.today && health !== 'done')
               const selected = n != null && n.id === selectedId
