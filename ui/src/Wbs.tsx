@@ -1,7 +1,7 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Btn, EmptyState, ErrorNotice, SegmentedControl } from '@kirocrew/app-sdk/ui'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useStrings } from './strings'
 import type { ResultMeta, WbsGroup, WbsNode, WbsResult, WbsRollup } from './types'
 import { API, box, errMessage, qs, shortProjectNames } from './util'
@@ -12,16 +12,36 @@ const STORE = 'redmine-board:wbs'
 const ROW = 28
 // 左の固定列の幅（件名・担当・開始・期日・進捗）
 const COLS = { subject: 340, assignee: 110, start: 64, due: 64, done: 64 }
-const LEFT = COLS.subject + COLS.assignee + COLS.start + COLS.due + COLS.done
+// 件名の列は利用者が幅を変えられる（ドラッグ、ダブルクリックで最長の件名に合わせる）
+const SUBJECT_MIN = 200
+const SUBJECT_MAX = 900
+const clampSubject = (w: number) => Math.round(Math.min(SUBJECT_MAX, Math.max(SUBJECT_MIN, w)))
 const DAY = 86_400_000
 
-function load(): { group: WbsGroup; scale: Scale } {
+type Prefs = { group: WbsGroup; scale: Scale; subjectWidth: number; barLabels: boolean }
+
+function load(): Prefs {
+  const d: Prefs = { group: 'project', scale: 'fit', subjectWidth: COLS.subject, barLabels: true }
   try {
     const v = JSON.parse(localStorage.getItem(STORE) || '{}')
-    return { group: v.group || 'project', scale: v.scale || 'fit' }
+    return {
+      group: v.group || d.group,
+      scale: v.scale || d.scale,
+      subjectWidth: typeof v.subjectWidth === 'number' ? clampSubject(v.subjectWidth) : d.subjectWidth,
+      barLabels: typeof v.barLabels === 'boolean' ? v.barLabels : d.barLabels,
+    }
   } catch {
-    return { group: 'project', scale: 'fit' }
+    return d
   }
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null
+/** 13px の本文で描いたときの文字列の幅 */
+function textWidth(text: string, bold = false): number {
+  measureCtx = measureCtx ?? document.createElement('canvas').getContext('2d')
+  if (!measureCtx) return text.length * 13
+  measureCtx.font = `${bold ? 600 : 400} 13px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`
+  return measureCtx.measureText(text).width
 }
 
 const dayNo = (v: string) => Math.floor(Date.UTC(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10)) / DAY)
@@ -52,9 +72,9 @@ export default function Wbs({
 }) {
   const api = useAppApi()
   const S = useStrings()
-  const [{ group, scale }, setPrefs] = useState(load)
+  const [{ group, scale, subjectWidth, barLabels }, setPrefs] = useState(load)
   const [closed, setClosed] = useState<Set<string>>(new Set())
-  const setPref = (p: Partial<{ group: WbsGroup; scale: Scale }>) =>
+  const setPref = (p: Partial<Prefs>) =>
     setPrefs((prev) => {
       const next = { ...prev, ...p }
       localStorage.setItem(STORE, JSON.stringify(next))
@@ -104,13 +124,27 @@ export default function Wbs({
   }, [data, rows]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 時間軸: 範囲の前に 3 日、後ろに 7 日。今日も入れる
+  // 「全体」の目盛りは、見えている棒の欄の幅に収める
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [boxWidth, setBoxWidth] = useState(1280)
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setBoxWidth(el.clientWidth))
+    ro.observe(el)
+    setBoxWidth(el.clientWidth)
+    return () => ro.disconnect()
+  }, [data])
+  const leftWidth = subjectWidth + COLS.assignee + COLS.start + COLS.due + COLS.done
+
   const axis = useMemo(() => {
     const r = data?.range
     const today = data?.today ? dayNo(data.today) : Math.floor(Date.now() / DAY)
     const a = Math.min(r?.start ? dayNo(r.start) : today, today) - 3
     const b = Math.max(r?.end ? dayNo(r.end) : today, today) + 7
     const days = Math.max(14, b - a)
-    const px = scale === 'week' ? 18 : scale === 'month' ? 4 : Math.min(18, Math.max(0.6, 1100 / days))
+    const visible = Math.max(240, boxWidth - leftWidth - 2)
+    const px = scale === 'week' ? 18 : scale === 'month' ? 4 : Math.min(18, Math.max(0.6, visible / days))
     const months: { x: number; label: string }[] = []
     const first = new Date(a * DAY)
     for (let d = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)); ; d.setUTCMonth(d.getUTCMonth() + 1)) {
@@ -124,7 +158,7 @@ export default function Wbs({
       for (let n = a; n <= a + days; n++) if (new Date(n * DAY).getUTCDay() === 1) weeks.push((n - a) * px)
     }
     return { start: a, px, width: Math.ceil(days * px), today: (today - a) * px, months, weeks }
-  }, [data, scale])
+  }, [data, scale, boxWidth, leftWidth])
 
   const toggle = (key: string) =>
     setClosed((prev) => {
@@ -138,6 +172,7 @@ export default function Wbs({
   if (q.error) return <ErrorNotice message={errMessage(q.error, S.errorFor, S.errorGeneric)} />
   if (!data) return <p className="text-sm text-muted">{S.loading}</p>
 
+  const LEFT = leftWidth
   const x = (v: string) => (dayNo(v) - axis.start) * axis.px
   const cell = (w: number, extra?: CSSProperties): CSSProperties => ({
     width: w, flex: `0 0 ${w}px`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -185,6 +220,38 @@ export default function Wbs({
 
   const sticky: CSSProperties = { position: 'sticky', left: 0, zIndex: 1, background: 'var(--card)', display: 'flex', alignItems: 'center', width: LEFT, flex: `0 0 ${LEFT}px`, borderRight: '1px solid var(--border)' }
 
+  // 件名の列の幅をドラッグで変える
+  const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const x0 = e.clientX
+    const w0 = subjectWidth
+    const el = e.currentTarget
+    el.setPointerCapture(e.pointerId)
+    const move = (ev: PointerEvent) => setPrefs((prev) => ({ ...prev, subjectWidth: clampSubject(w0 + ev.clientX - x0) }))
+    const up = () => {
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      setPrefs((prev) => {
+        localStorage.setItem(STORE, JSON.stringify(prev))
+        return prev
+      })
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+  }
+  // ダブルクリック: 今見えている行のうち一番長い件名が収まる幅にする
+  const fitSubject = () => {
+    let w = 0
+    for (const r of rows) {
+      const text = r.kind === 'group' ? r.label : `#${r.node.id} ${r.node.subject}`
+      const ru = r.kind === 'group' ? r.rollup : r.node.rollup
+      const count = ru ? textWidth(S.wbsCount(ru.closed, ru.leaves)) * 0.85 + 8 : 0
+      w = Math.max(w, 6 + r.depth * 16 + 18 + textWidth(text, r.kind === 'group') + count + 16)
+    }
+    setPref({ subjectWidth: clampSubject(w || COLS.subject) })
+  }
+
   return (
     <div>
       <div className="flex items-center gap-2" style={{ marginBottom: 8, flexWrap: 'wrap' }}>
@@ -215,6 +282,9 @@ export default function Wbs({
           onChange={(s) => setPref({ scale: s })}
           ariaLabel={S.wbsScaleLabel}
         />
+        <Btn primary={barLabels} aria-pressed={barLabels} onClick={() => setPref({ barLabels: !barLabels })} title={S.wbsBarLabelsHint}>
+          {S.wbsBarLabels}
+        </Btn>
         <Btn onClick={() => setClosed(new Set())}>{S.wbsExpandAll}</Btn>
         <Btn onClick={collapseAll}>{S.wbsCollapseAll}</Btn>
         <span className="text-sm" style={{ fontWeight: 600 }}>{S.wbsSummary(data.total, data.nodes)}</span>
@@ -225,12 +295,23 @@ export default function Wbs({
       {!rows.length ? (
         <EmptyState icon="🗂" title={S.noIssues} />
       ) : (
-        <div style={{ ...box.card, overflow: 'auto', maxHeight: 'calc(100vh - 280px)', fontSize: 13 }}>
+        <div ref={boxRef} style={{ ...box.card, overflow: 'auto', maxHeight: 'calc(100vh - 280px)', fontSize: 13 }}>
           <div style={{ width: LEFT + axis.width, position: 'relative' }}>
             {/* 見出し */}
             <div style={{ display: 'flex', position: 'sticky', top: 0, zIndex: 2, background: 'var(--card)', borderBottom: '1px solid var(--border)', height: ROW }}>
               <div style={{ ...sticky, zIndex: 3, fontWeight: 600 }} className="text-sm">
-                <div style={cell(COLS.subject)}>{S.wbsColSubject}</div>
+                <div style={cell(subjectWidth, { position: 'relative', overflow: 'visible' })}>
+                  {S.wbsColSubject}
+                  <div
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label={S.wbsResizeSubject}
+                    title={S.wbsResizeSubject}
+                    onPointerDown={startResize}
+                    onDoubleClick={fitSubject}
+                    style={{ position: 'absolute', top: -6, bottom: -6, right: -4, width: 8, cursor: 'col-resize', zIndex: 4, borderRight: '2px solid var(--border)' }}
+                  />
+                </div>
                 <div style={cell(COLS.assignee)}>{S.wbsColAssignee}</div>
                 <div style={cell(COLS.start)}>{S.wbsColStart}</div>
                 <div style={cell(COLS.due)}>{S.wbsColDue}</div>
@@ -270,7 +351,7 @@ export default function Wbs({
                   }}
                 >
                   <div style={{ ...sticky, background: selected ? 'var(--bg-hover)' : 'var(--card)', opacity: n && !n.matched ? 0.55 : 1 }}>
-                    <div style={cell(COLS.subject, { paddingLeft: 6 + r.depth * 16, display: 'flex', alignItems: 'center', gap: 4 })}>
+                    <div style={cell(subjectWidth, { paddingLeft: 6 + r.depth * 16, display: 'flex', alignItems: 'center', gap: 4 })}>
                       <span
                         role={r.hasKids ? 'button' : undefined}
                         aria-expanded={r.hasKids ? !closed.has(r.key) : undefined}
@@ -304,9 +385,29 @@ export default function Wbs({
                     </div>
                     <div style={cell(COLS.done, { textAlign: 'right', fontWeight: 400 })}>{pct}%</div>
                   </div>
-                  <div style={{ position: 'relative', width: axis.width, flex: `0 0 ${axis.width}px`, opacity: n && !n.matched ? 0.55 : 1 }}>
+                  <div style={{ position: 'relative', width: axis.width, flex: `0 0 ${axis.width}px`, overflow: 'hidden', opacity: n && !n.matched ? 0.55 : 1 }}>
                     {grid}
                     {bar(start, due, pct, { summary: !!ru, done, overdue })}
+                    {barLabels && n && (start || due) ? (() => {
+                      // 棒の右に件名。右に入らなければ棒の左に出す。左の列で切れた件名もここで読める
+                      const span = !!(start && due && start <= due)
+                      const a = span ? x(start as string) : x((due || start) as string) - 6
+                      const z = span ? x(due as string) + axis.px : x((due || start) as string) + 6
+                      const w = (textWidth(n.subject) * 11) / 13
+                      const right = z + 4 + w <= axis.width || a - 4 - w < 0
+                      return (
+                        <span
+                          className="text-muted"
+                          style={{
+                            position: 'absolute', top: 0, lineHeight: `${ROW}px`, fontSize: 11, fontWeight: 400,
+                            whiteSpace: 'nowrap', pointerEvents: 'none',
+                            ...(right ? { left: z + 4 } : { right: axis.width - a + 4 }),
+                          }}
+                        >
+                          {n.subject}
+                        </span>
+                      )
+                    })() : null}
                   </div>
                 </div>
               )
