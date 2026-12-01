@@ -24,7 +24,8 @@ MAX_DETAIL_IDS = 15
 
 def canonical(method, path):
     parts = urllib.parse.urlsplit(path)
-    pairs = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+    # current=1 は「画面に出している」印で、応答は変わらない。鍵から外す
+    pairs = [kv for kv in urllib.parse.parse_qsl(parts.query, keep_blank_values=True) if kv[0] != "current"]
     pairs.sort()
     q = urllib.parse.urlencode(pairs)
     return f"{method} {parts.path}" + (f"?{q}" if q else "")

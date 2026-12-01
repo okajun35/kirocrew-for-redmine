@@ -12,7 +12,7 @@ import logging
 
 from aiohttp import web
 
-from ..rb_core import index, issues, local, query as qmod, settings, show, sync, wbs
+from ..rb_core import current, index, issues, local, query as qmod, settings, show, sync, wbs
 from ..rb_core.client import RedmineClient, from_settings
 from ..rb_core.util import ToolError, int_arg, str_arg
 
@@ -252,6 +252,8 @@ def search_issues(query):
     q = query.get("query")
     if q is None:
         return issues.search(from_settings(), query)  # legacy callers
+    if query.get("current") == "1":
+        current.record("list", q, sort=query.get("sort") or "")
     return local.search(
         from_settings(), q,
         sort=query.get("sort") or "updated_on:desc",
@@ -267,6 +269,8 @@ def board(query):
     q = query.get("query")
     if q is None:
         return issues.board(from_settings(), query)  # legacy callers
+    if query.get("current") == "1":
+        current.record("board", q, axis=query.get("axis") or "status")
     status_id = query.get("statusId")
     return local.board(
         from_settings(), q,
@@ -286,7 +290,10 @@ def version(query):
 @_reader
 def wbs_tree(query):
     """WBS（親子のツリーと期間・進み具合の積み上げ）。手元のコピーから。"""
-    return wbs.build(from_settings(), query.get("query") or "", group=query.get("group") or "project")
+    q, group = query.get("query") or "", query.get("group") or "project"
+    if query.get("current") == "1":
+        current.record("wbs", q, group=group)
+    return wbs.build(from_settings(), q, group=group)
 
 
 @_reader

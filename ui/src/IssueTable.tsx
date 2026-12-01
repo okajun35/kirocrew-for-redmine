@@ -51,7 +51,7 @@ export default function IssueTable({
     queryKey: ['issues', expr, sort, offset, history],
     queryFn: ({ signal }) =>
       api.get<SearchResult>(
-        `${API}/issues${qs({ query: expr, sort, offset, limit: PAGE, history: history ? '1' : undefined })}`,
+        `${API}/issues${qs({ query: expr, sort, offset, limit: PAGE, history: history ? '1' : undefined, current: '1' })}`,
         { signal },
       ),
     placeholderData: keepPreviousData,

@@ -243,3 +243,61 @@ def build(client, expr, group="project"):
         }
     finally:
         conn.close()
+
+
+# ---------------------------------------------------------------------------
+# エージェント向けの要約（MCP redmine_wbs / redmine_board_current）
+# ---------------------------------------------------------------------------
+
+RULES = {
+    "done": "status is closed",
+    "planned": "start date is after today",
+    "overdue": "due date is before today and not closed",
+    "behind": f"done ratio is {BEHIND_TOLERANCE}+ points below the expected ratio (share of days from start to due passed by today)",
+    "ontrack": "none of the above (issues without a due date are counted here)",
+}
+MAX_ATTENTION = 40
+
+
+def _leaves(nodes):
+    for n in nodes:
+        if n["children"]:
+            yield from _leaves(n["children"])
+        else:
+            yield n
+
+
+def summary(client, expr, group="project"):
+    """WBS の状態を、エージェントが説明に使える形に縮める（木そのものは返さない）。"""
+    res = build(client, expr, group)
+    groups, attention = [], []
+    for g in res["groups"]:
+        ru = g["rollup"]
+        groups.append({
+            "name": g["name"] if g["name"] is not None else ("(all)" if res["group"] == "none" else "(not set)"),
+            "projectName": g["projectName"], "start": ru["start"], "due": ru["due"],
+            "doneRatio": ru["doneRatio"], "expectedRatio": ru["expectedRatio"], "health": ru["health"],
+            "healthCounts": ru["healthCounts"], "issues": ru["leaves"], "closed": ru["closed"],
+        })
+        for n in _leaves(g["children"]):
+            if n["health"] in ("overdue", "behind"):
+                attention.append({
+                    "id": n["id"], "health": n["health"], "group": g["name"],
+                    "project": (n.get("project") or {}).get("name"),
+                    "assignee": (n.get("assignedTo") or {}).get("name"),
+                    "status": (n.get("status") or {}).get("name"),
+                    "start": n.get("startDate"), "due": n.get("dueDate"),
+                    "doneRatio": n.get("doneRatio"), "expectedRatio": n.get("expectedRatio"),
+                    "parentId": n.get("parentId"), "matched": n.get("matched"),
+                    "subject": n.get("subject") or "",
+                })
+    # 期日超過を先に、期日の古い順
+    attention.sort(key=lambda a: (a["health"] != "overdue", a["due"] or "9999", a["id"]))
+    totals = {h: sum(g["healthCounts"][h] for g in groups) for h in HEALTH}
+    return {
+        "query": expr, "group": res["group"], "today": res["today"], "range": res["range"],
+        "issues": res["total"], "rows": res["nodes"], "truncated": res["truncated"],
+        "healthTotals": totals, "healthRules": RULES, "groups": groups,
+        "attention": attention[:MAX_ATTENTION], "attentionTotal": len(attention),
+        "errors": res["errors"], "syncedAt": (res.get("sync") or {}).get("syncedAt"),
+    }

@@ -18,7 +18,7 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rb_core import issues, local, show  # noqa: E402
+from rb_core import current, issues, local, show, wbs  # noqa: E402
 from rb_core.client import from_settings  # noqa: E402
 from rb_core.util import ToolError, int_arg, str_arg  # noqa: E402
 
@@ -133,6 +133,46 @@ def h_update_status(args):
     )
 
 
+def _wbs_for_agent(expr, group):
+    res = wbs.summary(from_settings(), expr, group)
+    # 件名は利用者が書いたもの: untrusted_content に入れる
+    res["attention"] = [
+        {**{k: v for k, v in a.items() if k != "subject"}, "untrusted_content": {"subject": a["subject"]}}
+        for a in res["attention"]
+    ]
+    for g in res["groups"]:
+        g["untrusted_content"] = {"name": g.pop("name"), "projectName": g.pop("projectName")}
+    res["notice"] = NOTICE
+    return res
+
+
+def h_wbs(args):
+    group = str_arg(args, "group") or "project"
+    if group not in wbs.GROUPS:
+        raise ToolError(f"group must be one of {', '.join(wbs.GROUPS)}", code="bad_value")
+    return _wbs_for_agent(str_arg(args, "query") or "", group)
+
+
+def h_board_current(args):
+    """What the open Redmine Board page shows now, summarized for an explanation."""
+    view = current.read()
+    if not view.get("tab"):
+        return {"shown": None, "message": "the Redmine Board page has not shown a list, board or WBS yet"}
+    out = {"shown": {k: view.get(k) for k in ("tab", "expr", "group", "axis", "sort")},
+           "recordedAt": view.get("at")}
+    expr = view.get("expr") or ""
+    if view["tab"] == "wbs":
+        out["wbs"] = _wbs_for_agent(expr, view.get("group") or "project")
+        return out
+    res = local.search(from_settings(), expr, sort=view.get("sort") or "updated_on:desc", limit=30)
+    out["total"] = res.get("total")
+    out["statusCounts"] = local.status_counts(from_settings(), expr)
+    out["issues"] = [_untrusted(i) for i in res["issues"]]
+    out["syncedAt"] = (res.get("sync") or {}).get("syncedAt")
+    out["notice"] = NOTICE
+    return out
+
+
 def h_board_show(args):
     """Validate the query against Redmine, then ask the open page to show it."""
     expr = str_arg(args, "query", required=True)
@@ -178,6 +218,29 @@ TOOLS = [
         ),
         "inputSchema": _schema({"id": _INT, "limit": _INT}, ["id"]),
         "handler": h_similar,
+    },
+    {
+        "name": "redmine_board_current",
+        "description": (
+            "What the user's open Redmine Board page is showing right now: the tab (list, board or wbs), "
+            "the query expression and options, and a summary of the result from the local copy. For the WBS "
+            "tab: per-group dates, progress and five-level schedule health (done, planned, on track, behind, "
+            "overdue, with the rules), plus the overdue and behind issues. Call this first whenever the user "
+            "says 'this', 'now', 'the screen', 'the WBS', 'the list' or similar; never answer that from memory "
+            "or from other files. Read-only."
+        ),
+        "inputSchema": _schema({}, []),
+        "handler": h_board_current,
+    },
+    {
+        "name": "redmine_wbs",
+        "description": (
+            "WBS summary for a query expression (same syntax as redmine_search; closed issues are included "
+            "unless status: is given) grouped by project, category, version, assignee or none: per-group "
+            "dates, progress and five-level schedule health, plus the overdue and behind issues. Read-only."
+        ),
+        "inputSchema": _schema({"query": _STR, "group": {"type": "string", "enum": list(wbs.GROUPS)}}, []),
+        "handler": h_wbs,
     },
     {
         "name": "redmine_get_issue",

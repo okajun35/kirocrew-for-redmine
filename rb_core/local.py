@@ -144,3 +144,17 @@ def _by_assignee(client, conn, parsed, per_column, sort):
             "chips": parsed.chips(), "errors": errors, "source": "local",
             "sync": _sync_info(conn)}
 
+
+
+def status_counts(client, expr):
+    """検索式に合うチケットのステータスごとの件数（多い順）。"""
+    conn = _open(settings.view()["syncRoots"])
+    try:
+        parsed = qmod.parse(expr or "")
+        where, args, _errors, _ = _compile(client, parsed)
+        rows = conn.execute(
+            f"SELECT status_name AS name, is_closed, COUNT(*) AS n FROM issues WHERE {where}"
+            f" GROUP BY status_id ORDER BY n DESC", args).fetchall()
+        return [{"status": r["name"], "closed": bool(r["is_closed"]), "issues": r["n"]} for r in rows]
+    finally:
+        conn.close()

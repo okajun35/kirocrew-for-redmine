@@ -57,7 +57,7 @@ class McpTests(unittest.TestCase):
         init = self.rpc("initialize", {"protocolVersion": "2025-06-18"})
         self.assertEqual(init["result"]["serverInfo"]["name"], "redmine-board")
         names = [t["name"] for t in self.rpc("tools/list")["result"]["tools"]]
-        self.assertEqual(names, ["redmine_search", "redmine_similar_issues", "redmine_get_issue", "redmine_list_statuses",
+        self.assertEqual(names, ["redmine_search", "redmine_similar_issues", "redmine_board_current", "redmine_wbs", "redmine_get_issue", "redmine_list_statuses",
                                  "redmine_list_projects", "redmine_add_comment", "redmine_update_status",
                                  "redmine_board_show"])
 

@@ -26,7 +26,8 @@ export class AppApiError extends Error {
 
 function canonicalPath(input: string): string {
   const url = new URL(input, window.location.origin)
-  const entries = [...url.searchParams.entries()]
+  // current=1 は「画面に出している」印で、応答は変わらない。記録と照合の鍵から外す
+  const entries = [...url.searchParams.entries()].filter(([k]) => k !== 'current')
   entries.sort(([ak, av], [bk, bv]) => (ak === bk ? av.localeCompare(bv) : ak.localeCompare(bk)))
   const params = new URLSearchParams()
   for (const [k, v] of entries) params.append(k, v)

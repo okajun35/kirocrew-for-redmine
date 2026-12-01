@@ -125,7 +125,7 @@ export default function Wbs({
 
   const q = useQuery({
     queryKey: ['wbs', expr, group],
-    queryFn: ({ signal }) => api.get<WbsResult>(`${API}/wbs${qs({ query: expr, group })}`, { signal }),
+    queryFn: ({ signal }) => api.get<WbsResult>(`${API}/wbs${qs({ query: expr, group, current: '1' })}`, { signal }),
     placeholderData: keepPreviousData,
   })
   const data = q.data

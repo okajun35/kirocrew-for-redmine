@@ -1363,7 +1363,7 @@ function zn({
   const V = pe({
     queryKey: ["issues", e, t, k, X],
     queryFn: ({ signal: m }) => I.get(
-      `${te}/issues${ve({ query: e, sort: t, offset: k, limit: Ke, history: X ? "1" : void 0 })}`,
+      `${te}/issues${ve({ query: e, sort: t, offset: k, limit: Ke, history: X ? "1" : void 0, current: "1" })}`,
       { signal: m }
     ),
     placeholderData: Bt
@@ -1617,7 +1617,7 @@ function Vn({
   oe(() => w(st), [e, k]);
   const J = pe({
     queryKey: ["board", e, t, k, v, g],
-    queryFn: ({ signal: x }) => $.get(`${te}/board${ve({ query: e, perColumn: v, sort: t, axis: k })}`, { signal: x })
+    queryFn: ({ signal: x }) => $.get(`${te}/board${ve({ query: e, perColumn: v, sort: t, axis: k, current: "1" })}`, { signal: x })
   });
   oe(() => {
     J.data && (l(J.data), i(J.data.columns.flatMap((x) => x.issues.map((_) => _.id))));
@@ -1933,7 +1933,7 @@ function Zn({
     return localStorage.setItem(ct, JSON.stringify(S)), S;
   }), v = pe({
     queryKey: ["wbs", e, f],
-    queryFn: ({ signal: p }) => i.get(`${te}/wbs${ve({ query: e, group: f })}`, { signal: p }),
+    queryFn: ({ signal: p }) => i.get(`${te}/wbs${ve({ query: e, group: f, current: "1" })}`, { signal: p }),
     placeholderData: Bt
   }), w = v.data, P = ((w == null ? void 0 : w.today) ?? "").slice(0, 4), W = ie(
     () => mt(((w == null ? void 0 : w.groups) ?? []).flatMap((p) => p.projectName ? [p.projectName] : [])),

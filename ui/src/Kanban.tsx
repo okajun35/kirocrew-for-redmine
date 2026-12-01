@@ -57,7 +57,7 @@ export default function Kanban({
   const q = useQuery({
     queryKey: ['board', expr, sort, axis, perColumn, stageMap],
     queryFn: ({ signal }) =>
-      api.get<BoardResult>(`${API}/board${qs({ query: expr, perColumn, sort, axis })}`, { signal }),
+      api.get<BoardResult>(`${API}/board${qs({ query: expr, perColumn, sort, axis, current: '1' })}`, { signal }),
   })
 
   useEffect(() => {
