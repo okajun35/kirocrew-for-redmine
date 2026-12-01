@@ -174,7 +174,7 @@ export default function Wbs({
 
   const healthBreakdown = (ru: WbsRollup) => {
     const parts = HEALTH_ORDER.filter((h) => ru.healthCounts?.[h]).map((h) => `${S.wbsHealth[h]} ${ru.healthCounts[h]}`)
-    return parts.length ? `（${parts.join('、')}）` : ''
+    return parts.length ? S.inParens(S.listJoin(parts)) : ''
   }
   const totals = useMemo(() => {
     const t: Record<WbsHealth, number> = { done: 0, planned: 0, ontrack: 0, behind: 0, overdue: 0 }

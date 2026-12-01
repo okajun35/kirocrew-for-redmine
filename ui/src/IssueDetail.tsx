@@ -129,7 +129,7 @@ function Similar({ id, onOpenIssue }: { id: number; onOpenIssue: (id: number) =>
               </a>{' '}
               <Badge variant={s.status.isClosed ? 'muted' : 'aim'}>{s.status.name}</Badge>
               <div className="text-sm text-muted" style={{ fontSize: 11 }}>
-                {s.common.length ? S.similarCommon(s.common.join('、')) : (s.snippet ?? '').replace(/\s+/g, ' ').slice(0, 80)}
+                {s.common.length ? S.similarCommon(S.listJoin(s.common)) : (s.snippet ?? '').replace(/\s+/g, ' ').slice(0, 80)}
               </div>
             </li>
           ))}

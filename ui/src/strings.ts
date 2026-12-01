@@ -157,6 +157,8 @@ const ja = {
   wbsScaleFit: '全体',
   wbsScaleMonth: '月',
   wbsScaleWeek: '週',
+  listJoin: (xs: string[]) => xs.join('、'),
+  inParens: (v: string) => `（${v}）`,
   wbsLegend: '凡例',
   wbsHealth: { overdue: '期日超過', behind: '遅れ気味', ontrack: '順調', planned: '予定（開始前）', done: '完了' } as Record<'done' | 'planned' | 'ontrack' | 'behind' | 'overdue', string>,
   wbsHealthRule: {
@@ -488,6 +490,8 @@ const en: Strings = {
   wbsScaleFit: 'Fit',
   wbsScaleMonth: 'Month',
   wbsScaleWeek: 'Week',
+  listJoin: (xs: string[]) => xs.join(', '),
+  inParens: (v: string) => ` (${v})`,
   wbsLegend: 'Legend',
   wbsHealth: { overdue: 'Overdue', behind: 'Behind', ontrack: 'On track', planned: 'Not started', done: 'Done' } as Record<'done' | 'planned' | 'ontrack' | 'behind' | 'overdue', string>,
   wbsHealthRule: {

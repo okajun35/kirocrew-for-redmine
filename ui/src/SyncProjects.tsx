@@ -141,7 +141,7 @@ export default function SyncProjects({
                   onChange={(e) => toggle(p, e.target.checked)}
                 />
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-                {inherited ? <span className="text-muted">（{S.syncIncluded}）</span> : null}
+                {inherited ? <span className="text-muted">{S.inParens(S.syncIncluded)}</span> : null}
               </label>
               <span className="text-muted" style={{ whiteSpace: 'nowrap' }}>
                 {n && n.all != null ? S.syncCount(n.all, n.open ?? 0) : ''}
