@@ -1,6 +1,6 @@
 {
   "name": "redmine-board",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "Redmine Board",
   "description": "Unofficial Redmine client: search, list and kanban your Redmine issues inside Kiro Crew, then hand an issue to a Kiro agent that reads it over MCP and posts results back with your approval. REST API only, no Redmine plugin.",
   "author": "okajun35",
@@ -55,7 +55,8 @@
   },
   "backend": {
     "hooks": {
-      "routes": "backend.routes:register_routes"
+      "routes": "backend.routes:register_routes",
+      "on_shutdown": "backend.hooks:on_shutdown"
     }
   },
   "ui": {
@@ -75,7 +76,7 @@
   "permissions": {
     "api": [
       "/api/apps/redmine-board",
-      "/api/chat",
+      "=/api/chat",
       "/api/chat/slots"
     ],
     "events": [],

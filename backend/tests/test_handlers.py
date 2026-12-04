@@ -9,6 +9,7 @@ import logging
 import os
 import sys
 import tempfile
+import threading
 import types
 import unittest
 from unittest import mock
@@ -38,6 +39,7 @@ routes_mod = load("backend.routes")
 settings = load("rb_core.settings")
 sync = load("rb_core.sync")
 client_mod = load("rb_core.client")
+current = load("rb_core.current")
 
 
 def get_req(path, user="owner", app=""):
@@ -84,6 +86,16 @@ class Base(unittest.IsolatedAsyncioTestCase):
         self.fake = FakeRedmine().__enter__()
         self.addCleanup(self.fake.__exit__)
         self.ctx = FakeCtx()
+        self.addCleanup(self.cleanup_sync)
+
+    @staticmethod
+    def cleanup_sync():
+        stop = getattr(sync, "stop_scheduler", None)
+        if stop is not None:
+            stop(timeout=0.5)
+        cancel = getattr(sync, "_cancel", None)
+        if cancel is not None:
+            cancel.clear()
 
     def configure(self, roots=None):
         settings.save(base_url=self.fake.base, api_key=API_KEY)
@@ -108,6 +120,27 @@ class RouteTests(Base):
         ctx.health = types.SimpleNamespace(mark_degraded=msgs.append)
         routes_mod.register_routes(ctx)
         self.assertTrue(msgs)
+
+
+class ShutdownTests(Base):
+    @staticmethod
+    def cron_threads():
+        return [t for t in threading.enumerate() if t.name == "redmine-board-sync-cron" and t.is_alive()]
+
+    async def test_on_shutdown_stops_the_scheduler(self):
+        hooks = load("backend.hooks")
+        self.assertTrue(callable(hooks.on_shutdown))
+        self.assertTrue(sync.start_scheduler(lambda: None, interval=60, first_delay=60))
+        self.assertEqual(len(self.cron_threads()), 1)
+        result = await hooks.on_shutdown(self.ctx)
+        self.assertIsNone(result)
+        self.assertEqual(self.cron_threads(), [])
+
+    async def test_on_shutdown_is_safe_when_nothing_runs_and_swallows_errors(self):
+        hooks = load("backend.hooks")
+        await hooks.on_shutdown(self.ctx)
+        with mock.patch.object(sync, "stop_scheduler", side_effect=RuntimeError("boom")):
+            await hooks.on_shutdown(self.ctx)
 
 
 class SettingsTests(Base):
@@ -155,16 +188,12 @@ class ReadTests(Base):
         resp, body = await call(handlers.meta, get_req("/meta"), self.ctx)
         self.assertEqual((resp.status, body["code"]), (409, "not_configured"))
 
-    async def test_meta_search_board_issue(self):
+    async def test_meta_and_issue_reads(self):
         self.configure()
         resp, body = await call(handlers.meta, get_req("/meta"), self.ctx)
         self.assertEqual(resp.status, 200, resp.text)
         self.assertEqual(len(body["statuses"]), 3)
         self.assertNotIn(API_KEY, resp.text)
-        resp, body = await call(handlers.search_issues, get_req("/issues?status=*&limit=5"), self.ctx)
-        self.assertEqual((body["total"], len(body["issues"])), (30, 5))
-        resp, body = await call(handlers.board, get_req("/board?project=alpha"), self.ctx)
-        self.assertEqual(len(body["columns"]), 3)
         resp, body = await call(handlers.get_issue, get_req("/issue?id=3"), self.ctx)
         self.assertEqual(body["id"], 3)
         resp, body = await call(handlers.get_issue, get_req("/issue?id=999"), self.ctx)
@@ -173,7 +202,7 @@ class ReadTests(Base):
         self.assertEqual(len(body["members"]), 2)
 
     async def test_bad_filter_is_400(self):
-        self.configure()
+        self.configure(roots=[1])
         resp, _ = await call(handlers.search_issues, get_req("/issues?sort=x"), self.ctx)
         self.assertEqual(resp.status, 400)
 
@@ -194,6 +223,36 @@ class SyncHandlerTests(Base):
         resp, body = await call(handlers.sync_status, get_req("/sync/status"), self.ctx)
         self.assertEqual((body["syncRoots"], body["issues"]), ([1], 15))
         self.assertFalse(body["progress"]["running"])
+
+    async def test_missing_query_reads_the_local_copy_for_list_and_board(self):
+        self.configure(roots=[1])
+        resp, empty_list = await call(handlers.search_issues, get_req("/issues?query=&limit=100"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        resp, missing_list = await call(handlers.search_issues, get_req("/issues?limit=100"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        self.assertEqual(missing_list, empty_list)
+        self.assertEqual(missing_list["source"], "local")
+        self.assertTrue(missing_list["issues"])
+        self.assertTrue(all(i["project"]["id"] == 1 for i in missing_list["issues"]))
+
+        resp, empty_board = await call(handlers.board, get_req("/board?query=&perColumn=100"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        resp, missing_board = await call(handlers.board, get_req("/board?perColumn=100"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        self.assertEqual(missing_board, empty_board)
+        self.assertEqual(missing_board["source"], "local")
+        cards = [i for c in missing_board["columns"] for i in c["issues"]]
+        self.assertTrue(cards)
+        self.assertTrue(all(i["project"]["id"] == 1 for i in cards))
+
+    async def test_missing_query_still_records_the_empty_current_query(self):
+        self.configure(roots=[1])
+        resp, _ = await call(handlers.search_issues, get_req("/issues?current=1&limit=1"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        self.assertEqual((current.read()["tab"], current.read()["expr"]), ("list", ""))
+        resp, _ = await call(handlers.board, get_req("/board?current=1&perColumn=1"), self.ctx)
+        self.assertEqual(resp.status, 200, resp.text)
+        self.assertEqual((current.read()["tab"], current.read()["expr"]), ("board", ""))
 
     async def test_sync_status_and_run_during_schema_creation_are_not_500(self):
         settings.save(base_url=self.fake.base, api_key=API_KEY)

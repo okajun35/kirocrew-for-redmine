@@ -48,17 +48,7 @@ Search your Redmine issues and see them as a list, kanban or WBS inside [Kiro Cr
    kirocrew app install /path/to/redmine-board
    ```
 
-4. **Allow third-party apps.** Redmine Board has a Python backend that runs inside the Kiro Crew gateway, so Kiro Crew refuses to run it unless third-party app execution is on. Turn it on in Settings → Security → Third-party apps ("Trust every third-party app"), which writes this to `~/.kiro/crew/config.json`:
-
-   ```json
-   {
-     "agent": {
-       "apps_allow_third_party": true
-     }
-   }
-   ```
-
-   Without it, install and enable fail with `app_execution_denied`. Also accept the trust prompt when you enable the app from the App Store (or Dashboard → Apps → Redmine Board → *Trust*).
+4. **Trust this app when you enable it.** Redmine Board has a Python backend that runs inside the Kiro Crew gateway, so Kiro Crew requires the app itself to be trusted. Accept the App Store's trust prompt when you enable it, or open Dashboard → Apps → Redmine Board → *Trust*. Until it is trusted, enabling it is refused with `app_execution_denied`. The global switch that trusts every third-party app (`agent.apps_allow_third_party`) is not required.
 5. **Enable** it: `kirocrew app enable redmine-board` (or the Enable button).
 6. Open **Redmine** in the sidebar → **Settings**. Enter the Redmine URL and your API key, press *Test connection*, then *Save*.
 7. In the same Settings page, pick the **Projects to sync** (a parent includes its subprojects) and save. Their issues are copied to this machine for search, list, board and WBS, and new changes are pulled every 15 minutes.
@@ -67,6 +57,7 @@ Search your Redmine issues and see them as a list, kanban or WBS inside [Kiro Cr
 
 - The API key is stored in the app data directory (`~/.kiro/crew/apps/redmine-board/data/settings.json`, mode 0600). It is never sent to the UI, never appears in tool results or logs, and is sent to Redmine only in the `X-Redmine-API-Key` header.
 - Issues of the synced projects (including descriptions and comments) are copied to `index.sqlite3` in the app data directory (mode 0600). What is copied is what the API key's owner can see. Changing the server deletes the copy.
+- Uninstalling keeps the app data directory (`~/.kiro/crew/apps/redmine-board/data/`, which holds `settings.json` with the API key and the local copy). To remove it too, uninstall with `kirocrew app uninstall --purge-data redmine-board`, or delete that directory after uninstalling. If needed, revoke or reset the key in Redmine (My account → API access key → Reset).
 - Requests go only to the saved base URL. The UI and the agent can pass paths and query parameters, not hosts. Redirects are not followed. Changing the host clears the saved key.
 - Saving settings and changing a status from the board are owner-only. App tokens are refused.
 - Issue text is untrusted input. MCP results put user-written text under `untrusted_content`, the agent is told to treat it as data, and write tools are never auto-approved.

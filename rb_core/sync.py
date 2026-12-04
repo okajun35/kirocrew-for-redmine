@@ -15,7 +15,6 @@ thread: on demand ("sync now", settings saved) and every ``INTERVAL_SECS``.
 import datetime as dt
 import json
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 from . import index, settings
@@ -36,6 +35,23 @@ _lock = threading.Lock()
 _progress = {"running": False, "phase": None, "done": 0, "total": 0,
              "startedAt": None, "finishedAt": None, "error": None}
 _scheduler = None
+_scheduler_lock = threading.Lock()
+_cancel = threading.Event()
+STOP_JOIN_MAX_SECS = 5.0
+
+
+class _SyncCancelled(Exception):
+    pass
+
+
+def _check_cancel():
+    if _cancel.is_set():
+        raise _SyncCancelled()
+
+
+def _get(client, path, params=None):
+    _check_cancel()
+    return client.get(path, params or {})
 
 
 def progress():
@@ -79,7 +95,7 @@ def _keep(it, policy, year_ago):
 def _pages(client, params):
     offset = 0
     while True:
-        res = client.get("/issues.json", {**params, "offset": offset, "limit": PAGE})
+        res = _get(client, "/issues.json", {**params, "offset": offset, "limit": PAGE})
         batch = res.get("issues") or []
         yield batch
         offset += len(batch)
@@ -161,7 +177,7 @@ def sync_journals(conn, client, limit=None):
 
     def one(iid):
         try:
-            res = client.get(f"/issues/{iid}.json", {"include": "journals"})
+            res = _get(client, f"/issues/{iid}.json", {"include": "journals"})
             return iid, res.get("issue") or {}, None
         except ToolError as e:
             return iid, None, e.code
@@ -206,8 +222,8 @@ def run(client, full=False, journals=True):
             conn.commit()
             closed_ids = None
             try:
-                from .issues import list_statuses
-                closed_ids = {st["id"] for st in list_statuses(client) if st["isClosed"]}
+                res = _get(client, "/issue_statuses.json")
+                closed_ids = {s.get("id") for s in res.get("issue_statuses") or [] if s.get("is_closed")}
                 index.set_info(conn, "closedStatusIds", json.dumps(sorted(closed_ids)))
                 conn.commit()
             except ToolError:
@@ -232,6 +248,9 @@ def run(client, full=False, journals=True):
             out = {"ok": not errors, "errors": errors, "journals": fetched,
                    **index.status_summary(conn)}
             return out
+        except _SyncCancelled:
+            conn.rollback()
+            raise
         finally:
             conn.close()
             _set(running=False, phase=None, finishedAt=index.now_iso(),
@@ -248,6 +267,8 @@ def start_background(client_factory, full=False):
     def work():
         try:
             run(client_factory(), full=full)
+        except _SyncCancelled:
+            _set(running=False, error=None, finishedAt=index.now_iso())
         except ToolError as e:
             _set(running=False, error=e.code, finishedAt=index.now_iso())
         except Exception:  # never kill the gateway thread pool; state shows the failure
@@ -260,22 +281,44 @@ def start_background(client_factory, full=False):
 def start_scheduler(client_factory, interval=INTERVAL_SECS, first_delay=FIRST_DELAY_SECS):
     """Incremental sync every ``interval`` seconds while roots are selected (idempotent)."""
     global _scheduler
-    if _scheduler is not None and _scheduler.is_alive():
-        return False
+    with _scheduler_lock:
+        if _scheduler is not None and _scheduler.is_alive():
+            return False
+        _cancel.clear()
+        stop = threading.Event()
 
-    def loop():
-        time.sleep(first_delay)
-        while True:
-            try:
-                if settings.view()["syncRoots"]:
-                    start_background(client_factory)
-            except Exception:
-                pass
-            time.sleep(interval)
+        def loop():
+            if stop.wait(first_delay):
+                return
+            while not stop.is_set():
+                try:
+                    if settings.view()["syncRoots"]:
+                        start_background(client_factory)
+                except Exception:
+                    pass
+                if stop.wait(interval):
+                    return
 
-    _scheduler = threading.Thread(target=loop, name="redmine-board-sync-cron", daemon=True)
-    _scheduler.start()
-    return True
+        thread = threading.Thread(target=loop, name="redmine-board-sync-cron", daemon=True)
+        thread._redmine_board_stop = stop
+        _scheduler = thread
+        thread.start()
+        return True
+
+
+def stop_scheduler(timeout=3.0):
+    """Stop the scheduler and cancel a running sync. Safe to call repeatedly."""
+    global _scheduler
+    with _scheduler_lock:
+        thread = _scheduler
+        _scheduler = None
+        _cancel.set()
+        if thread is not None:
+            stop = getattr(thread, "_redmine_board_stop", None)
+            if stop is not None:
+                stop.set()
+            if thread.is_alive() and thread is not threading.current_thread():
+                thread.join(max(0.0, min(float(timeout), STOP_JOIN_MAX_SECS)))
 
 
 def project_counts(client, project_ids):

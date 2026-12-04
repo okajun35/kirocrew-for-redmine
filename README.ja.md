@@ -46,17 +46,7 @@ Redmine のチケット検索・一覧・カンバン・WBS・詳細確認を [K
    kirocrew app install /path/to/redmine-board
    ```
 
-4. **第三者アプリの実行を許可する。** Redmine Board は Kiro Crew ゲートウェイの中で動く Python バックエンドを持つため、第三者アプリの実行を許可しないと動きません。設定 → Security → Third-party apps（"Trust every third-party app"）で有効にしてください。`~/.kiro/crew/config.json` に次の設定が入ります。
-
-   ```json
-   {
-     "agent": {
-       "apps_allow_third_party": true
-     }
-   }
-   ```
-
-   この設定がないと、インストールや有効化が `app_execution_denied` で失敗します。あわせて、App Store から有効化するときに出る信頼（trust）の確認も許可してください（ダッシュボード → Apps → Redmine Board → *Trust* でも可）。
+4. **有効化するときにこのアプリを信頼する。** Redmine Board は Kiro Crew ゲートウェイの中で Python バックエンドを実行するため、このアプリ自体の信頼（trust）が必要です。App Store で有効化するときに表示される信頼の確認を許可するか、ダッシュボード → Apps → Redmine Board → *Trust* を開いてください。信頼されるまで、有効化は `app_execution_denied` で拒否されます。すべての第三者アプリを信頼するグローバルなスイッチ（`agent.apps_allow_third_party`）は不要です。
 5. **有効化:** `kirocrew app enable redmine-board`（または Enable ボタン）。
 6. サイドバーの **Redmine** → **設定** を開き、Redmine の URL と API キーを入れて「接続テスト」→「保存」。
 7. 同じ設定画面の「同期するプロジェクト」で、検索・一覧・カンバン・WBS に出すプロジェクトを選んで保存します（親を選ぶと配下も含みます）。選んだプロジェクトのチケットを手元にコピーし、以降は 15 分ごとに差分を取り込みます。
@@ -65,6 +55,7 @@ Redmine のチケット検索・一覧・カンバン・WBS・詳細確認を [K
 
 - API キーはアプリのデータ領域（`~/.kiro/crew/apps/redmine-board/data/settings.json`、権限 0600）に保存されます。UI に返さず、ツールの結果やログにも出さず、Redmine へは `X-Redmine-API-Key` ヘッダーだけで送ります。
 - 同期で選んだプロジェクトのチケット（本文・コメントを含む）は、アプリのデータ領域の `index.sqlite3`（権限 0600）に写します。見える範囲は API キーの持ち主と同じです。接続先を変えるとコピーは消えます。
+- アンインストールしてもアプリのデータ領域（`~/.kiro/crew/apps/redmine-board/data/`。API キーを含む `settings.json` と手元のコピーがあります）は残ります。あわせて消すには `kirocrew app uninstall --purge-data redmine-board` でアンインストールするか、アンインストール後にそのディレクトリを削除してください。必要なら Redmine 側でもキーを無効化・再発行できます（個人設定 → APIアクセスキー → リセット）。
 - 通信先は保存した base URL に限ります。UI とエージェントが指定できるのはパスとクエリだけで、ホストは変えられません。リダイレクトも追いません。ホストを変えると保存済みのキーは消えます。
 - 設定の保存とボードからのステータス変更は所有者だけが行えます。アプリトークンからの呼び出しは拒否します。
 - チケットの本文は信用できない入力です。MCP の結果では利用者が書いた文を `untrusted_content` に入れ、エージェントにはデータとして扱うよう指示し、書き込みツールは自動承認しません。

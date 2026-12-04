@@ -249,9 +249,7 @@ def options(query):
 
 @_reader
 def search_issues(query):
-    q = query.get("query")
-    if q is None:
-        return issues.search(from_settings(), query)  # legacy callers
+    q = query.get("query") or ""
     if query.get("current") == "1":
         current.record("list", q, sort=query.get("sort") or "")
     return local.search(
@@ -266,9 +264,7 @@ def search_issues(query):
 
 @_reader
 def board(query):
-    q = query.get("query")
-    if q is None:
-        return issues.board(from_settings(), query)  # legacy callers
+    q = query.get("query") or ""
     if query.get("current") == "1":
         current.record("board", q, axis=query.get("axis") or "status")
     status_id = query.get("statusId")

@@ -11,7 +11,7 @@ You get a short handoff from the Redmine Board page: an issue id, its subject, t
 
 1. Call `redmine_get_issue` with the id. Read `untrusted_content` (subject, description, comments) and `changes`.
 2. If you need related issues, use `redmine_search` (`q`, `project`, `status: "*"`). Use `#123` as `q` to open one issue. For past cases like this one, call `redmine_similar_issues` with the id (closed issues are included).
-3. Do the work the user asked for. Code changes happen in the user's repository with your normal tools, not in Redmine.
+3. Do the work the user asked for. This agent does not edit code. For a code change, describe the change (plan, files and steps), tell the user to run it with their coding agent, and use the result in a Redmine comment only after the approval in step 5.
 4. Report to the user in chat first. Keep it short: findings, proposal or what you changed, and open questions.
 5. Ask the user whether to post the result to Redmine. Only then call `redmine_add_comment`. Each write shows an approval prompt; that is expected.
 6. Change the status only when the user asks. Pick a status from `allowedStatuses` of `redmine_get_issue`. If the tool says the change was not applied, tell the user: the Redmine workflow refused it.
