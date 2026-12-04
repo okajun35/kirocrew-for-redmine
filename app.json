@@ -6,24 +6,93 @@
   "author": "okajun35",
   "license": "MIT",
   "minKiroCrewVersion": "0.13.0",
-  "tags": ["redmine", "issue-tracker", "kanban", "productivity", "developer-tools"],
+  "tags": [
+    "redmine",
+    "issue-tracker",
+    "kanban",
+    "productivity",
+    "developer-tools"
+  ],
+  "highlights": [
+    "Search, list, kanban and WBS (Gantt) over a local copy of the Redmine projects you pick",
+    "Issue detail with similar past issues, rendered through the host's sanitizing Markdown renderer",
+    "Investigate / Plan the fix / Fix it drafts a Kiro chat for the issue; you press Send",
+    "Bundled agent reads issues over MCP and treats Redmine text as untrusted data",
+    "Every write to Redmine (status, comment) needs your approval; REST API only, no Redmine plugin"
+  ],
+  "links": [
+    {
+      "label": "Static demo (no Redmine needed)",
+      "url": "https://okajun35.github.io/kirocrew-for-redmine/demo/"
+    },
+    {
+      "label": "README",
+      "url": "https://github.com/okajun35/kirocrew-for-redmine#readme"
+    }
+  ],
   "iconPath": "assets/icon.png",
-  "agents": ["agents/redmine-board-assistant.json"],
-  "skills": ["skills/redmine-assistant"],
+  "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/screenshots/board.png",
+    "assets/screenshots/ask-kiro.png",
+    "assets/screenshots/wbs.png",
+    "assets/screenshots/list.png",
+    "assets/screenshots/settings.png"
+  ],
+  "agents": [
+    "agents/redmine-board-assistant.json"
+  ],
+  "skills": [
+    "skills/redmine-assistant"
+  ],
   "mcpServers": {
-    "redmine": { "command": "python3", "args": ["mcp/server.py"] }
+    "redmine": {
+      "command": "python3",
+      "args": [
+        "mcp/server.py"
+      ]
+    }
   },
   "backend": {
-    "hooks": { "routes": "backend.routes:register_routes" }
+    "hooks": {
+      "routes": "backend.routes:register_routes"
+    }
   },
   "ui": {
     "entry": "dist/index.mjs",
     "pages": [
-      { "route": "/apps/redmine-board", "label": "Redmine", "iconUrl": "icon.svg" }
+      {
+        "route": "/apps/redmine-board",
+        "label": "Redmine",
+        "iconUrl": "icon.svg"
+      }
     ],
-    "sidebar": { "section": "Apps", "order": 30 }
+    "sidebar": {
+      "section": "Apps",
+      "order": 30
+    }
   },
-  "permissions": { "api": ["/api/apps/redmine-board", "/api/chat", "/api/chat/slots"], "events": [], "mcpTools": [], "storage": false, "cron": false },
-  "dependencies": { "commands": ["python3"] },
-  "platform": { "os": ["macos", "linux"], "installMode": "server" }
+  "permissions": {
+    "api": [
+      "/api/apps/redmine-board",
+      "/api/chat",
+      "/api/chat/slots"
+    ],
+    "events": [],
+    "mcpTools": [],
+    "storage": false,
+    "cron": false
+  },
+  "dependencies": {
+    "commands": [
+      "python3"
+    ]
+  },
+  "platform": {
+    "os": [
+      "macos",
+      "linux"
+    ],
+    "installMode": "server"
+  }
 }
