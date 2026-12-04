@@ -46,7 +46,17 @@ Redmine のチケット検索・一覧・カンバン・WBS・詳細確認を [K
    kirocrew app install /path/to/redmine-board
    ```
 
-4. **信頼（trust）の付与。** バックエンドは Kiro Crew ゲートウェイ内で動くため、第三者アプリには信頼の付与が必要です。ダッシュボード → Apps → Redmine Board → *Trust*、または App Store からのインストール・有効化の際に出る確認で許可してください。
+4. **第三者アプリの実行を許可する。** Redmine Board は Kiro Crew ゲートウェイの中で動く Python バックエンドを持つため、第三者アプリの実行を許可しないと動きません。設定 → Security → Third-party apps（"Trust every third-party app"）で有効にしてください。`~/.kiro/crew/config.json` に次の設定が入ります。
+
+   ```json
+   {
+     "agent": {
+       "apps_allow_third_party": true
+     }
+   }
+   ```
+
+   この設定がないと、インストールや有効化が `app_execution_denied` で失敗します。あわせて、App Store から有効化するときに出る信頼（trust）の確認も許可してください（ダッシュボード → Apps → Redmine Board → *Trust* でも可）。
 5. **有効化:** `kirocrew app enable redmine-board`（または Enable ボタン）。
 6. サイドバーの **Redmine** → **設定** を開き、Redmine の URL と API キーを入れて「接続テスト」→「保存」。
 7. 同じ設定画面の「同期するプロジェクト」で、検索・一覧・カンバン・WBS に出すプロジェクトを選んで保存します（親を選ぶと配下も含みます）。選んだプロジェクトのチケットを手元にコピーし、以降は 15 分ごとに差分を取り込みます。

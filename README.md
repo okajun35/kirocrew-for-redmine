@@ -48,7 +48,17 @@ Search your Redmine issues and see them as a list, kanban or WBS inside [Kiro Cr
    kirocrew app install /path/to/redmine-board
    ```
 
-4. **Trust** it. The backend runs inside the Kiro Crew gateway, so third-party apps need your trust: Dashboard → Apps → Redmine Board → *Trust*, or accept the trust prompt during install / enable from the App Store.
+4. **Allow third-party apps.** Redmine Board has a Python backend that runs inside the Kiro Crew gateway, so Kiro Crew refuses to run it unless third-party app execution is on. Turn it on in Settings → Security → Third-party apps ("Trust every third-party app"), which writes this to `~/.kiro/crew/config.json`:
+
+   ```json
+   {
+     "agent": {
+       "apps_allow_third_party": true
+     }
+   }
+   ```
+
+   Without it, install and enable fail with `app_execution_denied`. Also accept the trust prompt when you enable the app from the App Store (or Dashboard → Apps → Redmine Board → *Trust*).
 5. **Enable** it: `kirocrew app enable redmine-board` (or the Enable button).
 6. Open **Redmine** in the sidebar → **Settings**. Enter the Redmine URL and your API key, press *Test connection*, then *Save*.
 7. In the same Settings page, pick the **Projects to sync** (a parent includes its subprojects) and save. Their issues are copied to this machine for search, list, board and WBS, and new changes are pulled every 15 minutes.
