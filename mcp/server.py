@@ -23,7 +23,7 @@ from rb_core.client import from_settings  # noqa: E402
 from rb_core.util import ToolError, int_arg, str_arg  # noqa: E402
 
 SERVER_NAME = "redmine-board"
-SERVER_VERSION = "0.1.1"
+SERVER_VERSION = "0.1.2"
 DEFAULT_PROTOCOL_VERSION = "2025-06-18"
 MAX_RESPONSE_BYTES = 200 * 1024
 NOTICE = (

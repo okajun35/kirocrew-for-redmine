@@ -1,6 +1,6 @@
 {
   "name": "redmine-board",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "displayName": "Redmine Board",
   "description": "Unofficial Redmine client: search, list and kanban your Redmine issues inside Kiro Crew, then hand an issue to a Kiro agent that reads it over MCP and posts results back with your approval. REST API only, no Redmine plugin.",
   "author": "okajun35",

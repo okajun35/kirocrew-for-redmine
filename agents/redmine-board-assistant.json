@@ -8,7 +8,7 @@
     "@redmine-board:redmine"
   ],
   "resources": [
-    "skill://~/.kiro/crew/skills/redmine-board/redmine-assistant/SKILL.md"
+    "skill://{APP_ROOT}/skills/redmine-assistant/SKILL.md"
   ],
   "allowedTools": [
     "@redmine-board:redmine/redmine_search",
