@@ -10,7 +10,7 @@ Search your Redmine issues and see them as a list, kanban or WBS inside [Kiro Cr
 
 - No Redmine plugin. Standard REST API only.
 - Your own Redmine API key, so Redmine's permissions and workflow apply as-is.
-- Tested against Redmine **5.1.12** and **6.1.6**. 5.1 or later is recommended.
+- Tested against Redmine **5.1.12**, **6.1.6** and **7.0.4**. 5.1 or later is recommended.
 
 
 ![Kanban](docs/screenshots/kanban-en.png)

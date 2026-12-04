@@ -108,6 +108,14 @@
   - API からバージョンを取得する方法は無い → **機能検出**で分岐する（`allowed_statuses`・`any_searchable` の有無で判定）
   - **決定**: 対応版の下限は Redmine 5.1 系を推奨とし、機能検出でフォールバック/非対応表示にする。4.2 系は未検証・非対応とする
 
+  （2026-12-04 追加検証: **7.0.4.stable**、Docker `redmine:7.0.4`、localhost:18084）
+  - 準備: `seed.py` で170件、カスタムフィールド「Customer」を rails runner で作成、`seed_search.py`。Rails 8 のため `docker exec` には `-e SECRET_KEY_BASE=...` が必要（ないと `Missing secret_key_base`）
+  - `verify_redmine.py`（V-01〜V-05）: 5.1.12 と同じ結果。認証 401、limit 上限 100、`any_searchable` 可、日本語の部分一致、`allowed_statuses` あり、ワークフロー外の PUT は 204 で変化なし、添付は認証なしで 200。差分は 5.1 側の #1 が過去の検証で変更済みなことによるものだけ
+  - `verify_search.py`（V-15〜V-19）: 5.1.12 と同じ挙動。「作成日が今週・今日」の件数差は、7.0 のデータを当日投入したため。保存済みクエリの id 8/9 は 7.0 側で作っていないので 404
+  - アプリ（preview/server.py で本物の backend を起動）: 初回同期 170件・コメント取り込み完了、一覧・全文検索（「文字化」6件）・ボード・WBS・類似チケット OK。ステータス変更 New→In Progress 200、ワークフロー外の Rejected は 409 `transition_not_allowed`、コメント投稿 200、手元のコピーも更新。UI 表示で JS エラーなし
+  - MCP（`python3 -S -I mcp/server.py`）: `redmine_get_issue`・`redmine_search`・`redmine_list_statuses` が正常に返り、結果に API キーは含まれない
+  - **結論**: 7.0 系でもコードの変更は不要
+
 ## Kiro Crew 側
 
 ### V-07 チャットへの引き渡し（F-06）
