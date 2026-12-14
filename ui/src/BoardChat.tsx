@@ -15,20 +15,26 @@ const errStatus = (e: unknown): number | null => {
 const AGENT = 'redmine-board-assistant'
 const SLOT_KEY = 'redmine-board:chat-slot'
 
+// Reserve room for the header, conversation and composer on short screens.
+const MIN_CHAT_HEIGHT = 240
+const BOTTOM_GAP = 16
+
 type DockRect = { left: number; top: number; width: number; height: number }
 
 function useViewportDock(ref: { current: HTMLElement | null }) {
   const [dock, setDock] = useState<DockRect | null>(null)
   useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ancestors: HTMLElement[] = []
+    for (let p = el.parentElement; p; p = p.parentElement) ancestors.push(p)
     let raf = 0
     const update = () => {
       raf = 0
-      const el = ref.current
-      if (!el) return
       const r = el.getBoundingClientRect()
       let pinTop = 8
       let visibleBottom = window.innerHeight
-      for (let p = el.parentElement; p; p = p.parentElement) {
+      for (const p of ancestors) {
         const oy = getComputedStyle(p).overflowY
         if (!['auto', 'scroll', 'hidden'].includes(oy)) continue
         const pr = p.getBoundingClientRect()
@@ -36,12 +42,13 @@ function useViewportDock(ref: { current: HTMLElement | null }) {
         visibleBottom = Math.min(visibleBottom, pr.bottom)
         break
       }
-      const top = Math.max(r.top, pinTop)
+      const bottom = visibleBottom - BOTTOM_GAP
+      const top = Math.max(pinTop, Math.min(r.top, bottom - MIN_CHAT_HEIGHT))
       const next = {
         left: Math.round(r.left),
         top: Math.round(top),
         width: Math.round(r.width),
-        height: Math.max(0, Math.floor(visibleBottom - top - 16)),
+        height: Math.max(0, Math.floor(bottom - top)),
       }
       setDock((prev) => (
         prev && prev.left === next.left && prev.top === next.top && prev.width === next.width && prev.height === next.height ? prev : next
@@ -52,25 +59,37 @@ function useViewportDock(ref: { current: HTMLElement | null }) {
     }
     // Filters above the board can wrap without a window resize.
     const observer = new ResizeObserver(schedule)
-    const container = ref.current?.parentElement?.parentElement
+    const container = el.parentElement?.parentElement
+    // Advanced search and other controls may be mounted after the chat opens.
+    const controls = new MutationObserver((records) => {
+      for (const record of records) {
+        record.removedNodes.forEach(node => { if (node instanceof Element) observer.unobserve(node) })
+        record.addedNodes.forEach(node => { if (node instanceof Element) observer.observe(node, { box: 'border-box' }) })
+      }
+      schedule()
+    })
     if (container) {
+      controls.observe(container, { childList: true })
       observer.observe(container)
       for (const child of Array.from(container.children)) observer.observe(child, { box: 'border-box' })
     }
     update()
     window.addEventListener('resize', schedule)
-    window.addEventListener('scroll', schedule, true)
+    window.addEventListener('scroll', schedule)
+    for (const parent of ancestors) parent.addEventListener('scroll', schedule)
     window.visualViewport?.addEventListener('resize', schedule)
     window.visualViewport?.addEventListener('scroll', schedule)
     return () => {
+      controls.disconnect()
       observer.disconnect()
       if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('resize', schedule)
-      window.removeEventListener('scroll', schedule, true)
+      window.removeEventListener('scroll', schedule)
+      for (const parent of ancestors) parent.removeEventListener('scroll', schedule)
       window.visualViewport?.removeEventListener('resize', schedule)
       window.visualViewport?.removeEventListener('scroll', schedule)
     }
-  })
+  }, [ref])
   return dock
 }
 
